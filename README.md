@@ -4,11 +4,11 @@
 
 **Follow Discord chat over games and videos.** Pin up to four channels in one transparent window. Keep the mouse focused on your game, or unlock the overlay to move and resize it.
 
-**0.9.0 · Private beta · Windows and Linux x64**
+**0.9.0 · Prerelease · Windows and Linux x64**
 
-[Download](#download) · [Watch the demo](https://github.com/zealousplabs/DriftChat/raw/refs/heads/main/docs/media/DriftChat-demo.mp4) · [User guide](docs/USAGE.md) · [Release notes](CHANGELOG.md) · [Privacy](PRIVACY.md)
+[Download](#download) · [Watch the demo](https://github.com/zealousplabs/DriftChat/raw/refs/heads/main/docs/media/DriftChat-demo.mp4) · [User guide](docs/USAGE.md) · [Release notes](CHANGELOG.md) · [Privacy](https://zealousp.com/driftchat-privacy.html)
 
-> **Beta access** — Choose **Try demo** to explore offline. Live chat requires Discord desktop and an accepted tester invitation. A GitHub download alone does not grant Discord access.
+> **Beta access** — Choose **Try demo** to explore offline. Live chat requires Discord desktop and an accepted tester invitation. [Request beta access](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta).
 
 [![DriftChat showing the control panel and transparent overlay with sample messages](docs/media/overlay.jpg)](docs/media/DriftChat-demo.mp4)
 
@@ -16,17 +16,17 @@
 
 ## Download
 
-Sign in to GitHub with repository access. Download your package and extract the ZIP. Both builds are unsigned. Compare the file with the [published SHA-256 checksums](docs/SHA256SUMS.txt) before running it.
+Download your package directly from [GitHub Releases](https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0). Both builds are unsigned. Compare the file with the [published SHA-256 checksums](docs/SHA256SUMS.txt) before running it.
 
 | Package | Getting started |
 | --- | --- |
-| [Windows installer](https://github.com/zealousplabs/DriftChat/actions/runs/49852209693/artifacts/17025707006) | Run **DriftChat-0.9.0-Windows-x64-Setup.exe**. Installs for your Windows account. Requires Microsoft Edge WebView2. |
-| [Linux AppImage](https://github.com/zealousplabs/DriftChat/actions/runs/49852209693/artifacts/17026316143) | Move the AppImage to a permanent folder. In Properties → Permissions, allow execution, then open the file. |
+| [Windows installer](https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe) | Run **DriftChat-0.9.0-Windows-x64-Setup.exe**. Installs for your Windows account. Requires Microsoft Edge WebView2. |
+| [Linux AppImage](https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage) | Move the AppImage to a permanent folder. In Properties → Permissions, allow execution, then open the file. |
 
 <details>
 <summary>Verify the download</summary>
 
-Run the command for your platform in the extracted folder and compare the result to the [checksum list](docs/SHA256SUMS.txt). If the hash differs, discard the download.
+Run the command for your platform in your download folder and compare the result to the [checksum list](docs/SHA256SUMS.txt). If the hash differs, discard the download.
 
 **Windows PowerShell**
 
@@ -83,7 +83,7 @@ Choose light or dark mode and a custom accent. The interface supports **English 
 
 DriftChat processes chat locally and sends no messages or usage analytics to ZealousP Labs. Discord handles authorization and requested media. Optional update checks contact GitHub. Saved preferences and favorites stay on the device. A screen capture may include the overlay.
 
-[Privacy policy](PRIVACY.md) · [Terms of service](TERMS.md) · [Security review](docs/REVIEW.md) · [Report a security issue](SECURITY.md) · [Build from source](docs/BUILD.md)
+[Privacy policy](https://zealousp.com/driftchat-privacy.html) · [Terms of service](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue](SECURITY.md) · [Build from source](docs/BUILD.md)
 
 ---
 

@@ -52,5 +52,5 @@ jobs:
 
           [Demo video](https://github.com/zealousplabs/DriftChat/raw/v0.9.0/docs/media/DriftChat-demo.mp4) · [Privacy](https://zealousp.com/driftchat-privacy.html) · [Terms](https://zealousp.com/driftchat-terms.html) · [Security review](https://github.com/zealousplabs/DriftChat/blob/v0.9.0/docs/REVIEW.md)
           EOF
-          gh release create v0.9.0 --target b6c1772c11650ca895e4c52ae96351f1b147cf28 --prerelease --latest=false --title 'DriftChat v0.9.0 · Beta' --notes-file notes.md *.exe *.AppImage SHA256SUMS.txt
+          gh release create v0.9.0 --target "$GITHUB_SHA" --prerelease --latest=false --title 'DriftChat v0.9.0 · Beta' --notes-file notes.md *.exe *.AppImage SHA256SUMS.txt
           gh release view v0.9.0 --json isDraft,isPrerelease,assets,url --jq '{draft:.isDraft,prerelease:.isPrerelease,url,assets:[.assets[]|{name,size,digest}]}'
