@@ -1,4 +1,4 @@
-name: Rust desktop
+name: DriftChat desktop
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -11,6 +11,13 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
+      - name: Set download name
+        id: package
+        shell: pwsh
+        run: |
+          $version = (Get-Content tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -notmatch '^[0-9]+[.][0-9]+[.][0-9]+([-+][0-9a-zA-Z.-]+)?$') { throw "Invalid app version" }
+          "name=DriftChat-$version-$env:RUNNER_OS-x64" >> $env:GITHUB_OUTPUT
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -24,7 +31,7 @@ jobs:
         run: |
           mkdir package
           Copy-Item target/release/driftchat.exe package/DriftChat.exe
-          Copy-Item README.md package/
+          Copy-Item packaging/README.txt, PRIVACY.md, TERMS.md -Destination package/
           $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path package/DriftChat.exe).Path)
           if (!$icon) { throw "Missing EXE icon" }
           $p = Start-Process package/DriftChat.exe -PassThru
@@ -35,11 +42,11 @@ jobs:
         run: |
           mkdir package
           cp target/release/driftchat DriftChat
-          tar czf package/DriftChat-linux-x64.tar.gz DriftChat README.md
+          tar czf "package/${{ steps.package.outputs.name }}.tar.gz" DriftChat PRIVACY.md TERMS.md -C packaging README.txt
           status=0
           WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a timeout 7 ./DriftChat || status=$?
           test "$status" = 124
       - uses: actions/upload-artifact@v4
         with:
-          name: DriftChat-Rust-${{ runner.os }}
+          name: ${{ steps.package.outputs.name }}
           path: package/

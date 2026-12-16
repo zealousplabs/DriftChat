@@ -12,11 +12,11 @@ Follow up to four Discord text channels while watching a video or playing in a b
 
 ## Run
 
-Choose the latest successful **Rust desktop** run and download the artifact for your operating system.
+Choose the latest successful **DriftChat desktop** run and download the artifact for your operating system.
 
 - **Windows x64** — extract the ZIP and run DriftChat.exe. The unsigned app uses Microsoft Edge WebView2 Runtime, normally installed on current Windows 10 and 11 systems.
 - **Linux x64** — unzip the artifact and extract the tar.gz. Run `./DriftChat` from the extracted directory. Built on Ubuntu 24.04. Install the WebKitGTK 4.1 and GTK 3 runtime libraries. On Debian/Ubuntu try `sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3`. On KDE Wayland, if placement or shortcuts fail, try `GDK_BACKEND=x11 ./DriftChat` with XWayland or use a composited X11 session.
-- The Rust version keeps its own preferences. Select your language, theme and channel again when moving from 0.3.
+- The desktop app keeps its own preferences. Select your language, theme and channel again when moving from 0.3.
 
 Select **Try demo** to test the overlay without Discord. For live chat, sign in to Discord desktop on the same computer, choose **Connect to Discord**, review the consent prompt, then pick a server and a text or announcement channel. The Discord web client alone does not provide local IPC.
 
