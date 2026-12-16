@@ -1,20 +1,47 @@
-"""Create a new private GitHub repository from a clean source extraction."""
-from pathlib import Path
+"""Publish an extracted release to a NEW private repo using authenticated GitHub CLI."""
+
 import os
-import subprocess
+from pathlib import Path
+from subprocess import run
 
 os.chdir(Path(__file__).resolve().parent)
-if Path('.git').exists():
-    raise SystemExit('This folder already has a Git repository. Publish it with git or gh directly.')
+if Path(".git").exists():
+    raise SystemExit("Already a repository. Use git to push your current branch.")
 
 
-def run(*args):
-    subprocess.run(args, check=True)
+def call(*args):
+    run(args, check=True)
 
 
-run('gh', 'auth', 'status')
-run('git', 'init', '-b', 'main')
-run('git', 'add', 'app.py', 'gateway.py', 'test_app.py', 'requirements.txt', 'README.md',
-    'Start-Windows.cmd', 'start-linux.sh', 'publish.py', '.gitignore', '.github/workflows/build.yml')
-run('git', 'commit', '-m', 'Initial DriftChat desktop overlay')
-run('gh', 'repo', 'create', 'DriftChat', '--private', '--source=.', '--remote=origin', '--push')
+call("gh", "auth", "status")
+call("git", "init", "-b", "main")
+call(
+    "git",
+    "add",
+    "app.py",
+    "design.py",
+    "words.py",
+    "keys.py",
+    "gateway.py",
+    "test_app.py",
+    "requirements.txt",
+    "README.md",
+    "Start-Windows.cmd",
+    "start-linux.sh",
+    "publish.py",
+    ".gitignore",
+    ".github/workflows/build.yml",
+    "notices",
+    "packaging",
+)
+call("git", "commit", "-m", "DriftChat private beta 0.3.0")
+call(
+    "gh",
+    "repo",
+    "create",
+    "DriftChat",
+    "--private",
+    "--source=.",
+    "--remote=origin",
+    "--push",
+)

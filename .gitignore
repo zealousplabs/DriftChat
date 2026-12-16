@@ -9,3 +9,5 @@ dist/
 *.log
 release/
 rebuild/
+
+.ruff_cache/
