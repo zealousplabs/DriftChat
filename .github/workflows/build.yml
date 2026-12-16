@@ -1,0 +1,32 @@
+name: Desktop builds
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
+      - run: python -m pip install -r requirements.txt pyinstaller
+      - run: python -m unittest
+      - run: python -m PyInstaller --noconfirm --windowed --onedir --name DriftChat app.py
+      - if: runner.os == 'Linux'
+        run: tar -C dist -czf DriftChat-linux.tar.gz DriftChat
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: DriftChat-Linux
+          path: DriftChat-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: DriftChat-Windows
+          path: dist/DriftChat/

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env*
+*.ini
+*.spec
+build/
+dist/
+*.log
+release/
+rebuild/
