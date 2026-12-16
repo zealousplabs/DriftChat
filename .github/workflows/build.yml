@@ -1,34 +1,45 @@
-name: Desktop builds
+name: Rust desktop
 on: [push, workflow_dispatch]
 permissions:
   contents: read
 jobs:
-  package:
+  desktop:
     strategy:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
         with:
-          python-version: '3.12'
+          cache-on-failure: true
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0
-      - run: python -m pip install -r requirements.txt pyinstaller
-      - run: python -m unittest
-      - run: python -m PyInstaller --noconfirm --windowed --onedir --collect-submodules Xlib --icon packaging/drift.ico --name DriftChat app.py
-      - run: python -c "import shutil; shutil.copytree('notices', 'dist/DriftChat/notices'); shutil.copy('README.md', 'dist/DriftChat')"
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb
+      - run: cargo test --locked --no-default-features
+      - run: cargo build --locked --release
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          mkdir package
+          Copy-Item target/release/driftchat.exe package/DriftChat.exe
+          Copy-Item README.md package/
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path package/DriftChat.exe).Path)
+          if (!$icon) { throw "Missing EXE icon" }
+          $p = Start-Process package/DriftChat.exe -PassThru
+          Start-Sleep 6
+          if ($p.HasExited) { throw "DriftChat closed at startup" }
+          Stop-Process -Id $p.Id
       - if: runner.os == 'Linux'
-        run: tar -C dist -czf DriftChat-linux.tar.gz DriftChat
+        run: |
+          mkdir package
+          cp target/release/driftchat DriftChat
+          tar czf package/DriftChat-linux-x64.tar.gz DriftChat README.md
+          status=0
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a timeout 7 ./DriftChat || status=$?
+          test "$status" = 124
       - uses: actions/upload-artifact@v4
-        if: runner.os == 'Linux'
         with:
-          name: DriftChat-Linux
-          path: DriftChat-linux.tar.gz
-      - uses: actions/upload-artifact@v4
-        if: runner.os == 'Windows'
-        with:
-          name: DriftChat-Windows
-          path: dist/DriftChat/
+          name: DriftChat-Rust-${{ runner.os }}
+          path: package/

@@ -1,0 +1,17 @@
+{
+  "productName":"DriftChat",
+  "version":"0.4.0",
+  "identifier":"app.zealousplabs.driftchat",
+  "build":{"frontendDist":"ui"},
+  "app":{
+    "withGlobalTauri":true,
+    "windows":[
+      {"label":"main","title":"DriftChat","width":860,"height":680,"minWidth":410,"minHeight":445,"center":true},
+      {"label":"overlay","title":"DriftChat Overlay","url":"overlay.html","visible":false,"focus":false,"alwaysOnTop":true,"decorations":false,"shadow":false,"transparent":true,"skipTaskbar":true,"width":400,"height":440,"minWidth":240,"minHeight":140}
+    ],
+    "security":{"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'","capabilities":[
+      {"identifier":"local","windows":["main","overlay"],"permissions":["core:event:default","core:window:allow-start-dragging","core:window:allow-start-resize-dragging"]}
+    ]}
+  },
+  "bundle":{"active":false,"icon":["ui/logo.png","icons/icon.ico"]}
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DriftChat</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><img src="logo.png" alt=""><b dir="ltr">DriftChat</b><span id="status" role="status"></span><button id="settings" data-t="Settings"></button></header>
+<div id="error" hidden></div>
+<main id="home">
+<div class="column">
+<section><h2><i>◉</i> <span data-t="Discord desktop"></span></h2>
+<button class="primary" id="connect" data-t="Connect to Discord"></button>
+<select id="guild" disabled></select><select id="room" disabled></select></section>
+<section class="fill"><h2><i>☷</i> <span data-t="Chat appearance"></span></h2>
+<div id="sliders"></div></section>
+</div>
+<div class="column">
+<section class="fill"><div class="line"><h2 data-t="Preview"></h2><button id="demo" class="plain" data-t="Try demo"></button></div><div class="scene"><div class="chat"></div></div></section>
+<section><div class="line"><h2 data-t="Overlay"></h2><button class="plain" id="reset" data-t="Reset position"></button></div>
+<label><span data-t="Click through"></span><input type="checkbox" id="locked" checked></label>
+<small data-t="Turn off to move or resize the overlay."></small><button class="primary" id="toggle" data-t="Show overlay"></button></section>
+</div></main>
+<main id="prefs" hidden>
+<div class="column"><section>
+<h2 data-t="Interface"></h2>
+<label><span data-t="Language"></span><select id="language"><option>English</option><option>العربية</option><option>Español</option><option>Français</option></select></label>
+<label><span data-t="Dark mode"></span><input id="dark" type="checkbox"></label>
+<small data-t="Accent color"></small><div id="colors" class="line"></div></section>
+<section id="connection"><h2 data-t="Connection"></h2></section>
+<section id="keys"><h2 data-t="Shortcuts"></h2>
+<div class="line"><span data-t="Toggle overlay"></span><kbd>Ctrl Alt O</kbd></div>
+<div class="line"><span data-t="Toggle click through"></span><kbd>Ctrl Alt L</kbd></div>
+<div class="line"><span data-t="Opacity"></span><kbd>Ctrl Alt ↑ ↓</kbd></div>
+<small id="global"></small></section></div>
+<div class="column"><section id="style"><h2 data-t="Chat style"></h2>
+<label><span data-t="Font"></span><select id="font"><option>System</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Georgia</option><option>Monospace</option></select></label>
+<label><span data-t="Text color"></span><select id="color"><option data-t="White"></option><option data-t="Cream"></option><option data-t="Mint"></option></select></label>
+</section><div class="scene"><div class="chat"></div></div></div>
+</main><script src="i18n.js"></script><script src="chat.js"></script><script src="app.js"></script></body></html>

@@ -1,44 +1,48 @@
-# DriftChat 0.3.0 · Private beta
+![DriftChat](banner.jpg)
 
-Watch a Discord text channel over video or a borderless game on Windows or Linux. Messages rise from the bottom and fade. The panel has a live style preview with sample messages. The private beta uses Discord desktop RPC and requires an invited tester account. An invitation is tied to a Discord account, not the device.
+# DriftChat · Rust beta
 
-## Start
+Follow one Discord text channel while watching a video or playing in a borderless window. DriftChat displays new messages in a movable, transparent, click-through overlay. This private beta requires an authorized Discord tester account.
 
-- **Portable Windows x64** — extract the entire archive to a new folder. Keep the runtime folder alongside DriftChat.exe and double-click DriftChat.exe. No Python installation required. The executable is unsigned.
-- **Portable Linux x64** — extract the tar.gz, enter the DriftChat folder and run `./DriftChat`. The bundled version targets recent systems with glibc 2.41 or newer. For older systems try the source launcher.
-- **Source** — install Python 3.12 with the Windows launcher or Linux venv and pip. Run Start-Windows.cmd or `bash start-linux.sh` from a fresh checkout. The first launch downloads dependencies. Debian users may need python3-venv, libegl1, libgl1, libxcb-cursor0 and libxkbcommon-x11-0.
+[Download from GitHub Actions](https://github.com/zealousplabs/DriftChat/actions/workflows/build.yml) · [Previous Python version](https://github.com/zealousplabs/DriftChat/tree/python-0.3)
 
-Try **Try demo** without an account. For real posts, open the official Discord desktop client with your approved account and select **Connect to Discord**. Review the permission request in Discord. Pick a server and a channel. Only new messages appear. Uncheck **Click through** to drag or resize the overlay from the bottom right. Re-enable it to interact with the app underneath. Background at 0% leaves text alone. Fade after at zero keeps messages until they scroll away. Minimize the controls while watching. Closing them quits DriftChat.
+## Run
 
-## Preferences
+Choose the latest successful **Rust desktop** run and download the artifact for your operating system.
 
-Settings changes apply immediately and save locally. Choose English, العربية, Español or Français. Arabic mirrors the controls. Choose light or dark mode and orange, mint, violet, blue or rose accents. Chat uses independent foreground colors for contrast. Change fonts, colored names, initials, outline, shadow and smooth scrolling. The preview uses examples, never the live channel. System fonts determine which scripts and emoji display.
+- **Windows x64** — extract the ZIP and run DriftChat.exe. The unsigned app uses Microsoft Edge WebView2 Runtime, normally installed on current Windows 10 and 11 systems.
+- **Linux x64** — unzip the artifact and extract the tar.gz. Run `./DriftChat` from the extracted directory. Built on Ubuntu 24.04. Install the WebKitGTK 4.1 and GTK 3 runtime libraries. On Debian/Ubuntu try `sudo apt install libwebkit2gtk-4.1-0 libayatana-appindicator3-1 libxdo3`. On KDE Wayland, if placement or shortcuts fail, try `GDK_BACKEND=x11 ./DriftChat` with XWayland or use a composited X11 session.
+- The Rust version keeps its own preferences. Select your language, theme and channel again when moving from 0.3.
 
-| Keys | Action |
+Select **Try demo** to test the overlay without Discord. For live chat, sign in to Discord desktop on the same computer, choose **Connect to Discord**, review the consent prompt, then pick a server and a text or announcement channel. The Discord web client alone does not provide local IPC.
+
+## Make it yours
+
+Switch off **Click through** to drag the top bar or resize from the bottom right. Turn it back on to pass clicks through. Choose a background of zero for text alone. Fade after at zero keeps messages on screen until they scroll out. Settings includes English, العربية, Español and Français, light and dark modes, five accents, font options, colored names, initials, outlines, shadows and motion. Chat preview uses examples. Minimize the control panel while watching. Closing it quits both windows.
+
+| Shortcut | Action |
 | --- | --- |
-| Ctrl + Alt + O | Show or hide the overlay |
-| Ctrl + Alt + L | Switch click-through on or off |
-| Ctrl + Alt + ↑ / ↓ | Increase or decrease background opacity by five points |
+| Ctrl + Alt + O | Show or hide |
+| Ctrl + Alt + L | Toggle click-through |
+| Ctrl + Alt + ↑ / ↓ | Adjust background opacity |
 
-The shortcuts card reports whether shortcuts are global. Windows and X11 support global registration. Wayland and shortcut conflicts fall back to shortcuts while the window is focused. On Plasma Wayland, placement, stacking or click-through can be restricted. Try `QT_QPA_PLATFORM=xcb ./DriftChat` under XWayland or a composited X11 session. Exclusive fullscreen may cover overlays.
+If system shortcuts are unavailable the panel offers local shortcuts. Compositor rules may limit overlay stacking, global shortcuts or mouse pass-through. Use windowed or borderless playback if exclusive fullscreen hides the overlay.
 
-After a dropped desktop connection the app can try up to five times to reconnect with increasing delays. Discord may ask for consent again. Manual disconnect and denied consent stop retries. After successful authentication the app restores the last server and channel for that account if still available. Switch off Remember channel to delete saved choices. Launching the app still requires Connect.
+## Architecture and privacy
 
-## Privacy and testing
+The desktop host, OAuth PKCE, Discord IPC, subscriptions, window controls and shortcut registration run in Rust. Tauri 2 loads local HTML, CSS and JavaScript in the system webview. No Python, Node runtime, hosted chat server or Discord bot is required. Tokio waits for IPC data and channel changes. The interface batches bursts, keeps up to 40 display entries and clips posts at 450 characters. Older messages can drop during bursts. Only new messages appear. Edits, deletions, threads, DMs, inline images and history are outside this beta.
 
-The local client requests rpc and messages.read. This is broad access. DriftChat asks for new-message events in one selected text or announcement channel at a time. It contacts Discord directly for the code exchange using S256 PKCE and uses local IPC for chat. There is no DriftChat server, analytics or chat log. The app stores display preferences, window geometry and optional account/server/channel IDs locally. OAuth credentials remain in memory. Disconnect closes IPC. Revoke grants in Discord's Authorized Apps settings. Review overlays before screen sharing.
+The local app requests rpc and messages.read. These scopes give broad access. DriftChat subscribes to one selected channel at a time. It sends the OAuth code directly to Discord using S256 PKCE, keeps credentials in memory and passes only display data to the interface. Never paste tokens into the app or repository. Preferences and optional account/server/channel IDs are saved locally. Disable Remember channel to clear these IDs. Disconnect closes IPC. Revoke grants in Discord's Authorized Apps settings. Check your overlay before sharing your screen.
 
-DMs, threads, history, inline media, and syncing edits or deletions are outside this beta. A deleted message may remain visible. Posts are clipped at 450 characters. The oldest entries drop first when busy (60 queued and 40 display entries). No external profile pictures are fetched. Initials can be shown instead.
+Automatic reconnect retries a lost desktop connection up to five times. Discord may ask for approval again. Explicit disconnect or rejected consent stops retries. For invalid_scope check that the active account accepted the tester invitation. Broad public RPC access requires Discord approval. The consent icon is managed separately in the Discord Developer Portal.
 
-## Troubleshooting
+## Build
 
-- **invalid_scope** — verify the active account accepted the application's tester invitation. The developer and an invited tester confirmed v0.2.3. Public access has not been approved.
-- **Discord desktop not found** — run both applications in the same desktop session with matching privileges. Browser-only Discord has no local IPC. Flatpak isolation may affect socket discovery.
-- **Authorization** — the registered redirect is `http://127.0.0.1:38473/callback`. It is used only in the HTTPS token exchange. Keep it out of IPC AUTHORIZE. Forks should use their own public APP_ID in gateway.py. Never embed a client secret or user token.
-- **Reports** — include the release number, platform and error stage. Remove private identifiers and credentials. Technical messages from Discord may remain in English.
+Use stable Rust. Install the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for the target OS. From this directory run:
 
-## Development
+```sh
+cargo test --locked --no-default-features
+cargo build --locked --release
+```
 
-Use a Python 3.12 virtual environment. Run `python -m pip install -r requirements.txt pyinstaller`, then `python -m unittest` and `python app.py --demo`. The desktop builds workflow tests and packages on Windows and Ubuntu. The Windows CI package uses PyInstaller and needs its _internal directory. For the alternative portable launcher see packaging/BUILD.md. Follow notices/ for third-party licensing. No Discord secrets belong in CI.
-
-Before a wider release, test real consent, channel switching, disconnection, shortcut conflicts and borderless video on both systems. Keep beta tester access separate from publication of the code. See [Discord RPC](https://docs.discord.com/developers/topics/rpc) and [Discord OAuth](https://docs.discord.com/developers/topics/oauth2).
+The executable is in target/release. No frontend compilation is required. For a fork register your own Discord application and adjust ID and REDIRECT in src/rpc.rs. The redirect belongs in the token exchange only. Keep client secrets out of the binary. The Windows resource is icons/icon.ico, the runtime icon is ui/logo.png and this README uses banner.jpg.

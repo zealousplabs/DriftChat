@@ -1,13 +1,2 @@
-.venv/
-__pycache__/
-*.pyc
-.env*
-*.ini
-*.spec
-build/
-dist/
-*.log
-release/
-rebuild/
-
-.ruff_cache/
+/target/
+gen/
