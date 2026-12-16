@@ -281,6 +281,37 @@ class Switch(QCheckBox):
         p.end()
 
 
+class ResponsivePage(QScrollArea):
+    """Adapt to the actual widths Qt needs for the installed fonts and locale."""
+
+    def reflow(self):
+        if not self.widget() or not self.widget().layout():
+            return
+        row = self.widget().layout()
+        required = (
+            sum(row.itemAt(i).minimumSize().width() for i in range(row.count()))
+            + row.spacing()
+        )
+        direction = (
+            QHBoxLayout.Direction.TopToBottom
+            if required > self.width() - 20
+            else QHBoxLayout.Direction.LeftToRight
+        )
+        if row.direction() != direction:
+            row.setDirection(direction)
+            row.activate()
+            self.widget().adjustSize()
+        self.widget().resize(self.viewport().size().expandedTo(row.minimumSize()))
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.reflow()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.reflow()
+
+
 class Panel(QWidget):
     def __init__(self):
         super().__init__()
@@ -325,6 +356,7 @@ class Panel(QWidget):
 
         def label(key, role=""):
             w = QLabel(objectName=role)
+            w.setWordWrap(True)
             self.strings.append((w, key))
             return w
 
@@ -383,9 +415,9 @@ class Panel(QWidget):
         main.addWidget(self.pages)
 
         def page():
-            scroll = QScrollArea()
+            scroll = ResponsivePage()
             scroll.setWidgetResizable(True)
-            scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAsNeeded)
             container = QWidget()
             scroll.setWidget(container)
             self.pages.addWidget(scroll)
@@ -629,6 +661,8 @@ class Panel(QWidget):
                 f"background:{ACCENTS[i]};border:2px solid {border};padding:0;color:black;"
             )
             sw.setText("✓" if i == self.tint else "")
+        for i in range(self.pages.count()):
+            self.pages.widget(i).reflow()
         self.scene.accent = accent
         self.scene.update()
         self.mini_scene.accent = accent

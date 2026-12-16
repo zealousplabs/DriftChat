@@ -11,6 +11,7 @@ temp = tempfile.TemporaryDirectory()
 QSettings.setDefaultFormat(QSettings.IniFormat)
 QSettings.setPath(QSettings.IniFormat, QSettings.UserScope, temp.name)
 application = QApplication([])
+application.setStyle("Fusion")
 
 
 class Tests(unittest.TestCase):
@@ -407,7 +408,15 @@ class Tests(unittest.TestCase):
                     p.pages.setCurrentIndex(page)
                     application.processEvents()
                     self.assertEqual(
-                        p.pages.currentWidget().horizontalScrollBar().maximum(), 0
+                        p.pages.currentWidget().horizontalScrollBar().maximum(),
+                        0,
+                        (
+                            i,
+                            dark,
+                            page,
+                            p.size(),
+                            p.pages.currentWidget().widget().minimumSizeHint(),
+                        ),
                     )
                     p.grab()
 
