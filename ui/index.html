@@ -3,12 +3,13 @@
 <header><canvas id="brand" width="256" height="256" aria-hidden="true"></canvas><b dir="ltr">DriftChat</b><span id="status" role="status"></span><button id="tray" hidden data-t="To tray"></button><button id="settings" data-t="Settings"></button></header>
 <div id="error" hidden></div>
 <div id="updateBanner" class="line" hidden><strong id="available"></strong><button class="plain" id="getUpdate" data-t="Releases"></button></div>
+<nav id="tabs" hidden><button data-t="Settings" id="basicTab"></button><button data-t="Chat tools" id="moreTab"></button><button data-t="Gaming" id="gameTab"></button><button data-t="Privacy" id="legalTab"></button></nav>
 <main id="home">
 <div class="column">
 <section><h2><i>◉</i> <span data-t="Discord desktop"></span></h2>
-<button class="primary" id="connect" data-t="Connect to Discord"></button>
-<select id="guild" disabled></select><div class="line"><select id="room" disabled></select><button id="star" disabled>☆</button></div>
-<div class="line" id="savedRooms" hidden><select id="favorites"></select><button id="unstar">×</button></div></section>
+<small class="promise" data-t="Promise"></small><button class="primary" id="connect" data-t="Connect to Discord"></button>
+<select id="guild" disabled></select><div class="line"><select id="room" disabled></select><button id="pin" disabled>＋</button><button id="star" disabled>☆</button></div>
+<div id="pins" hidden></div><div class="line" id="savedRooms" hidden><select id="favorites"></select><button id="unstar">×</button></div></section>
 <section id="profiles">
 <div class="line"><h2 data-t="Profiles"></h2><button id="newProfile" class="plain" data-t="Save as"></button></div>
 <div class="line" id="profileList" hidden><select id="profile"></select><button id="replaceProfile" data-t="Save"></button><button id="deleteProfile">×</button></div>
@@ -21,7 +22,7 @@
 <section class="fill"><div class="line"><h2 data-t="Preview"></h2><button id="demo" class="plain" data-t="Try demo"></button></div><div class="scene"><div class="chat"></div></div></section>
 <section><div class="line"><h2 data-t="Overlay"></h2><button class="plain" id="reset" data-t="Reset position"></button></div>
 <label><span data-t="Click through"></span><input type="checkbox" id="locked" checked></label>
-<div class="line"><span data-t="Position"></span><div id="positions" dir="ltr"></div></div>
+<div class="line"><div class="monitor"><span data-t="Position"></span><select id="screen"></select></div><div id="positions" dir="ltr"></div></div>
 <small data-t="Turn off to move or resize the overlay."></small><button class="primary" id="toggle" data-t="Show overlay"></button></section>
 </div></main>
 <main id="prefs" hidden>
@@ -42,7 +43,7 @@
 <label><span data-t="Font"></span><select id="font"><option>System</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Georgia</option><option>Monospace</option></select></label>
 <label><span data-t="Text color"></span><select id="color"><option data-t="White"></option><option data-t="Cream"></option><option data-t="Mint"></option></select></label>
 </section><section id="updates">
-<div class="line"><h2 data-t="Updates"></h2><small dir="ltr">DriftChat 0.6.0</small></div>
+<div class="line"><h2 data-t="Updates"></h2><small dir="ltr">DriftChat 0.9.0</small></div>
 <label><span data-t="Daily checks"></span><input type="checkbox" id="daily"></label>
 <label><span data-t="Use GitHub CLI"></span><input type="checkbox" id="privateFeed"></label>
 <small id="updateMsg" role="status"></small>
@@ -51,4 +52,39 @@
 <button id="website" dir="ltr"><b aria-hidden="true">↗</b>ZealousP Labs</button>
 <button id="support"><b aria-hidden="true">♥</b><span data-t="Support"></span></button>
 </div><div class="scene"><div class="chat"></div></div></div>
-</main><script src="i18n.js"></script><script src="chat.js"></script><script src="features.js"></script><script src="app.js"></script></body></html>
+</main>
+<main id="more" hidden>
+<div class="column">
+<section id="reading"><h2 data-t="Messages"></h2>
+<label><span data-t="Time"></span><select id="clock"><option data-t="Off"></option><option>12 h</option><option>24 h</option></select></label>
+</section>
+<section id="filtering"><h2 data-t="Filters"></h2>
+<small data-t="Comma help"></small>
+<label class="stack"><span data-t="Muted users"></span><input id="users" maxlength="500" type="text"></label>
+<label class="stack"><span data-t="Muted words"></span><input id="keywords" maxlength="500" type="text"></label>
+</section>
+</div>
+<div class="column">
+<div class="scene"><div class="chat"></div></div>
+<section id="customize"><h2 data-t="Theme"></h2>
+<label><span data-t="Accent color"></span><input id="hex" type="text" dir="ltr" maxlength="7" aria-label="HEX"><input type="color" id="custom" aria-label="Color"></label>
+<label><span data-t="Local font"></span><input type="text" id="family" maxlength="48" placeholder="Segoe UI"></label>
+</section>
+<section><h2 data-t="Share theme"></h2><textarea dir="ltr" rows="3" maxlength="4096" id="theme" aria-label="Theme JSON" spellcheck="false"></textarea><div class="line"><button id="export" data-t="Export"></button><button id="import" data-t="Import"></button></div><small role="status" id="themeInfo" data-t="Theme hint"></small></section>
+</div></main>
+<main id="gaming" hidden>
+<div class="column"><section id="play"><h2 data-t="Gaming"></h2><small data-t="Performance help"></small></section>
+<section><h2 data-t="Game profiles"></h2>
+<small data-t="Game help"></small>
+<label><span data-t="Auto switch"></span><input type="checkbox" id="detect"></label>
+<input id="game" aria-label="Game" type="text" maxlength="100" dir="ltr" placeholder="SkyrimSE.exe">
+<select id="matchProfile"></select><button id="bindGame" data-t="Link profile"></button><div id="rules"></div></section></div>
+<div class="column"><section><h2>Stream Deck</h2><small data-t="Deck help"></small><div id="deck"></div></section>
+<section><h2 data-t="Channels"></h2><small data-t="Pin help"></small></section></div></main>
+<main id="legal" hidden>
+<div class="column"><section><h2>DriftChat · 0.9.0</h2><strong data-t="Promise"></strong><p data-t="Data notice"></p>
+<button id="privacy" data-t="Privacy policy"></button><button id="terms" data-t="Terms of service"></button>
+<small>ZealousP Labs · zealousplabs@gmail.com</small></section>
+<section><h2 data-t="Local data"></h2><small data-t="Clear hint"></small><button id="erase" data-t="Erase"></button></section></div>
+<section><pre id="document" dir="ltr" lang="en"></pre></section></main>
+<script src="i18n.js"></script><script src="chat.js"></script><script src="studio.js"></script><script src="features.js"></script><script src="app.js"></script></body></html>

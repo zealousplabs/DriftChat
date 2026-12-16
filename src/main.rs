@@ -52,14 +52,14 @@ mod desktop {
         }
     }
     #[tauri::command]
-    fn subscribe(state: State<StateData>, guild: String, channel: String) {
+    fn subscribe(state: State<StateData>, guild: String, channel: String, extra: Vec<String>) {
         if let Some(s) = state.current.lock().unwrap().as_ref() {
-            let _ = s.select.send((guild, channel));
+            let _ = s.select.send((guild, channel, extra));
         }
     }
     #[tauri::command]
-    async fn global_keys(app: AppHandle, bindings: [String; 4]) -> [bool; 4] {
-        let mut registered = [false; 4];
+    async fn global_keys(app: AppHandle, bindings: [String; 8]) -> [bool; 8] {
+        let mut registered = [false; 8];
         if !app.state::<StateData>().global.load(Ordering::Relaxed) {
             return registered;
         }
@@ -166,6 +166,10 @@ mod desktop {
                 crate::native::to_tray,
                 crate::native::startup,
                 crate::native::layout,
+                crate::native::documents,
+                crate::native::monitors,
+                crate::native::cursor_near,
+                crate::native::game_name,
                 crate::native::check_updates
             ])
             .setup(|app| {

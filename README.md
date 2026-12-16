@@ -1,8 +1,12 @@
 ![DriftChat](banner.jpg)
 
-# DriftChat · Rust beta
+# DriftChat 0.9.0 · Private release candidate
 
-Follow one Discord text channel while watching a video or playing in a borderless window. DriftChat displays new messages in a movable, transparent, click-through overlay. This private beta requires an authorized Discord tester account.
+**Chat stays on your device.** DriftChat sends no chat or usage data to ZealousP Labs. No analytics, advertising trackers or hosted chat relay. Discord handles authorization and media. Optional update checks contact GitHub. Settings and favorites are local.
+
+[Privacy policy](PRIVACY.md) · [Terms of service](TERMS.md) · [Combined release notes](CHANGELOG.md) · [Support](mailto:zealousplabs@gmail.com)
+
+Follow up to four Discord text channels while watching a video or playing in a borderless window. DriftChat displays new messages in a movable, transparent, click-through overlay. This private beta requires an authorized Discord tester account.
 
 [Download from GitHub Actions](https://github.com/zealousplabs/DriftChat/actions/workflows/build.yml) · [Previous Python version](https://github.com/zealousplabs/DriftChat/tree/python-0.3)
 
@@ -16,13 +20,23 @@ Choose the latest successful **Rust desktop** run and download the artifact for 
 
 Select **Try demo** to test the overlay without Discord. For live chat, sign in to Discord desktop on the same computer, choose **Connect to Discord**, review the consent prompt, then pick a server and a text or announcement channel. The Discord web client alone does not provide local IPC.
 
-## New in 0.6.0
+## Using 0.9.0
+
+1. **Mix channels.** While listening, select ＋ to keep a channel visible. Switch servers or channels. Click the pinned label to unpin it. A star saves a favorite without subscribing.
+2. **Tune chat.** In Settings → Chat tools, choose timestamps, media, filters, grouping and colors. Type an installed font name. Export fills the theme field with JSON to copy. Paste a theme there and select Import. Themes omit account data, filters and network preferences.
+3. **Play.** Select a monitor and a position. Save a profile. In Gaming, match a Windows executable name or X11 WM_CLASS to that profile, then enable automatic switching. Linux needs xprop and an X11 session. Matching is case insensitive. The last profile stays active until another match or manual change. Performance mode stops motion, shadows and new remote media loads. Proximity hiding works with click-through on and performance mode off.
+4. **Stream Deck.** Assign a System → Hotkey action to a key on your Stream Deck and record the matching combination shown in Gaming. This uses global shortcuts. No plugin or local network service is needed. Pause drops incoming posts while existing rows continue to expire. Privacy hide clears and hides the overlay. It cannot hide the control panel or undo recordings.
+5. **Privacy.** Read both documents offline in Settings → Privacy. Turn off Remember channel or clear local settings at any time.
+
+Discord may omit reply, color or attachment fields. The app skips missing details. Wayland can restrict foreground detection, cursor position, global keys and window positioning.
+
+## Desktop controls
 
 - **Tray** — Select Minimize to tray, then open the tray menu to restore DriftChat, toggle the overlay, toggle click-through or quit. Closing the control panel still quits. Linux requires a desktop with an AppIndicator tray host.
 - **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.
-- **Position** — The nine arrows and center button place the overlay on the control panel’s monitor. Reset position restores the default size and top-right placement.
+- **Position** — The nine arrows and center button place the overlay on the selected monitor. Reset position restores the default size and top-right placement.
 - **Updates** — Check now or opt into daily checks while DriftChat is running. For this private repository, enable Use GitHub CLI and sign in with a GitHub account with repository access. DriftChat uses the standard GitHub CLI installation (Program Files on Windows, /usr/bin or /usr/local/bin on Linux). With that option off, checks use the public GitHub Releases API. A banner links to newer published versions, including betas. Checks do not install files or send chat data. GitHub Actions builds do not count as releases.
 
 ## Make it yours
@@ -39,15 +53,19 @@ The header logo follows the accent. The installed icon and Discord consent logo 
 | --- | --- |
 | Ctrl + Alt + O | Show or hide |
 | Ctrl + Alt + L | Toggle click-through |
+| Ctrl + Alt + H | Privacy hide |
+| Ctrl + Alt + P | Pause or resume incoming messages |
+| Ctrl + Alt + C | Clear chat |
+| Ctrl + Alt + N | Next profile |
 | Ctrl + Alt + ↑ / ↓ | Adjust background opacity |
 
 If system shortcuts are unavailable the panel offers local shortcuts. Compositor rules may limit overlay stacking, global shortcuts or mouse pass-through. Use windowed or borderless playback if exclusive fullscreen hides the overlay.
 
 ## Architecture and privacy
 
-The desktop host, OAuth PKCE, Discord IPC, subscriptions, window controls and shortcut registration run in Rust. Tauri 2 loads local HTML, CSS and JavaScript in the system webview. No Python, Node runtime, hosted chat server or Discord bot is required. Tokio waits for IPC data and channel changes. The interface batches bursts, keeps up to 40 display entries and clips posts at 450 characters. Older messages can drop during bursts. Only new messages appear. Edits, deletions, threads, DMs, inline images and history are outside this beta.
+The desktop host, OAuth PKCE, Discord IPC, subscriptions, window controls and shortcut registration run in Rust. Tauri 2 loads local HTML, CSS and JavaScript in the system webview. No Python, Node runtime, hosted chat server or Discord bot is required. Tokio waits for IPC data and channel changes. The interface batches bursts, keeps up to 40 display entries and clips posts at 450 characters. Older messages can drop during bursts. Only new messages appear. Edits, deletions, threads, DMs and history are outside this beta.
 
-The local app requests rpc and messages.read. These scopes give broad access. DriftChat subscribes to one selected channel at a time. It sends the OAuth code directly to Discord using S256 PKCE, keeps credentials in memory and passes only display data to the interface. Never paste tokens into the app or repository. Preferences and optional account/server/channel IDs are saved locally. Disable Remember channel to clear these IDs. Disconnect closes IPC. Revoke grants in Discord's Authorized Apps settings. Check your overlay before sharing your screen.
+The local app requests rpc and messages.read. These scopes give broad access. DriftChat subscribes to the selected channel and up to three session pins. It sends the OAuth code directly to Discord using S256 PKCE, keeps credentials in memory and passes only display data to the interface. Never paste tokens into the app or repository. Preferences and optional account/server/channel IDs are saved locally. Disable Remember channel to clear these IDs. Disconnect closes IPC. Revoke grants in Discord's Authorized Apps settings. Check your overlay before sharing your screen.
 
 Automatic reconnect retries a lost desktop connection up to five times. Discord may ask for approval again. Explicit disconnect or rejected consent stops retries. For invalid_scope check that the active account accepted the tester invitation. Broad public RPC access requires Discord approval. The consent icon is managed separately in the Discord Developer Portal.
 

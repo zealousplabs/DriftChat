@@ -42,7 +42,7 @@ function selectFavorite(id){
   restore=[server,channel];guild.value=server;chooseGuild();
  }
 }
-const appearance=['tint','size','opacity','life','font','color','names','avatars','initials','outline','shadow','motion'];
+const appearance=[...themeKeys,'tint','size','opacity','life','font','color','names','avatars','initials','outline','shadow','motion'];
 let profiles=readList('profiles'),selected='',confirmDelete=false,profileNotice='Profile hint';
 function profileUI(msg=profileNotice){
  profileNotice=msg;
@@ -56,7 +56,7 @@ function profileUI(msg=profileNotice){
  caption('cancelProfile','Cancel');$('profileName').placeholder=t('Profile name');
 }
 async function layout(preset=null,saved=null){
- return invoke('layout',{preset,saved});
+ return invoke('layout',{preset,saved,screen:$('screen').value?Number($('screen').value)-1:null});
 }
 async function saveProfile(name,replace){
  if(!name||(!replace&&profiles.some(p=>p.name.toLowerCase()===name.toLowerCase()))){profileUI('Unique name');return}
@@ -98,7 +98,7 @@ async function checkRelease(){
  try{
   latest=await invoke('check_updates',{private:$('privateFeed').checked})||'';
   updateStatus=latest?'Update available':'Up to date';
-  localStorage.setItem('releaseCheck',JSON.stringify({time:Date.now(),latest,version:'0.6.0',private:$('privateFeed').checked}));
+  localStorage.setItem('releaseCheck',JSON.stringify({time:Date.now(),latest,version:'0.9.0',private:$('privateFeed').checked}));
  }catch(e){updateStatus=String(e)==='private'?'Private help':'Update failed'}
  finally{checking=false;updateUI()}
 }
@@ -106,7 +106,7 @@ function dailyCheck(){
  if(!$('daily').checked)return;
  let last;
  try{last=JSON.parse(localStorage.getItem('releaseCheck'))}catch{}
- if(last?.version==='0.6.0'&&last.private===$('privateFeed').checked&&Date.now()-last.time<86400000){
+ if(last?.version==='0.9.0'&&last.private===$('privateFeed').checked&&Date.now()-last.time<86400000){
   latest=last.latest;updateStatus=latest?'Update available':'Up to date';updateUI();
  }else checkRelease();
 }
@@ -137,7 +137,7 @@ function initExtras(){
  $('replaceProfile').onclick=()=>saveProfile(selected,true);
  $('deleteProfile').onclick=()=>{
   if(!confirmDelete){confirmDelete=true;profileUI('Confirm delete');return}
-  profiles=profiles.filter(p=>p.name!==selected);localStorage.setItem('profiles',JSON.stringify(profiles));
+  removeProfileRules(selected);profiles=profiles.filter(p=>p.name!==selected);localStorage.setItem('profiles',JSON.stringify(profiles));
   selected='';confirmDelete=false;profileUI('Profile hint');
  };
  $('deleteProfile').onblur=()=>{if(confirmDelete){confirmDelete=false;profileUI('Profile hint')}};

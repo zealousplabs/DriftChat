@@ -51,7 +51,7 @@ pub async fn startup(enabled: Option<bool>) -> Result<bool,String> {
 }
 
 #[tauri::command]
-pub fn layout(app: AppHandle, preset: Option<u8>, saved: Option<(i32,i32,u32,u32)>) -> Result<Value,String> {
+pub fn layout(app: AppHandle, preset: Option<u8>, screen: Option<usize>, saved: Option<(i32,i32,u32,u32)>) -> Result<Value,String> {
     let w = app.get_webview_window("overlay").ok_or("overlay")?;
     let apply = || -> tauri::Result<Value> {
         let main = app.get_webview_window("main").unwrap();
@@ -68,7 +68,8 @@ pub fn layout(app: AppHandle, preset: Option<u8>, saved: Option<(i32,i32,u32,u32
                 ))?;
             }
         } else if let Some(i) = preset.filter(|i| *i<9) {
-            if let Some(m) = main.current_monitor()? {
+            let screens = main.available_monitors()?;
+            if let Some(m) = screen.and_then(|i|screens.get(i).cloned()).or(main.current_monitor()?) {
                 let a=m.work_area();
                 let size=w.outer_size()?;
                 let gap=(20.0*m.scale_factor()) as i32;
@@ -123,4 +124,77 @@ pub async fn check_updates(private: bool) -> Result<Option<String>,String> {
     };
     let current=semver::Version::parse(env!("CARGO_PKG_VERSION")).unwrap();
     Ok(features::newest(&rows).filter(|v|v.cmp_precedence(&current).is_gt()).map(|v|v.to_string()))
+}
+
+#[tauri::command]
+pub fn documents(terms:bool) -> &'static str {
+    if terms { include_str!("../TERMS.md") } else { include_str!("../PRIVACY.md") }
+}
+
+#[tauri::command]
+pub fn monitors(app:AppHandle) -> Result<Vec<String>,String> {
+    let screens=app.get_webview_window("main").ok_or("window")?.available_monitors().map_err(|e|e.to_string())?;
+    Ok(screens.iter().enumerate().map(|(i,m)|format!("{} · {} × {}",i+1,m.size().width,m.size().height)).collect())
+}
+
+#[tauri::command]
+pub fn cursor_near(app:AppHandle) -> bool {
+    let Some(w)=app.get_webview_window("overlay") else {return false};
+    let (Ok(p),Ok(a),Ok(b))=(w.cursor_position(),w.outer_position(),w.outer_size()) else {return false};
+    let x=p.x-a.x as f64;
+    let y=p.y-a.y as f64;
+    x >= -15. && y >= -15. && x <= b.width as f64+15. && y <= b.height as f64+15.
+}
+
+// Read only the foreground application name when the user enables profile rules.
+// Never fetch window titles, enumerate processes or persist the result.
+#[cfg(windows)]
+fn foreground() -> Option<String> {
+    use std::ffi::c_void;
+    type Handle=*mut c_void;
+    #[link(name="user32")]
+    extern "system" {
+        fn GetForegroundWindow()->Handle;
+        fn GetWindowThreadProcessId(w:Handle,pid:*mut u32)->u32;
+    }
+    #[link(name="kernel32")]
+    extern "system" {
+        fn OpenProcess(access:u32,inherit:i32,pid:u32)->Handle;
+        fn QueryFullProcessImageNameW(p:Handle,flags:u32,name:*mut u16,len:*mut u32)->i32;
+        fn CloseHandle(h:Handle)->i32;
+    }
+    let mut pid=0;
+    let mut buf=[0u16;1024];
+    let mut len=buf.len() as u32;
+    // SAFETY: the OS writes to owned buffers of the specified size. The limited
+    // query handle is closed before interpreting the result, including on error.
+    unsafe {
+        if GetWindowThreadProcessId(GetForegroundWindow(),&mut pid)==0 {return None;}
+        let h=OpenProcess(0x1000,0,pid);
+        if h.is_null() {return None;}
+        let ok=QueryFullProcessImageNameW(h,0,buf.as_mut_ptr(),&mut len);
+        CloseHandle(h);
+        if ok==0 {return None;}
+    }
+    let path=String::from_utf16_lossy(&buf[..len as usize]);
+    Some(std::path::Path::new(&path).file_name()?.to_string_lossy().into_owned())
+}
+
+#[cfg(not(windows))]
+fn foreground() -> Option<String> {
+    use std::process::Command;
+    let prop=|args:&[&str]| {
+        let out=Command::new("/usr/bin/xprop").args(args).output().ok()?;
+        out.status.success().then(||String::from_utf8_lossy(&out.stdout).into_owned())
+    };
+    let root=prop(&["-root","_NET_ACTIVE_WINDOW"])?;
+    let id=root.split_whitespace().last()?;
+    u32::from_str_radix(id.strip_prefix("0x")?,16).ok()?;
+    let class=prop(&["-id",id,"WM_CLASS"])?;
+    Some(class.rsplit('"').nth(1)?.to_owned())
+}
+
+#[tauri::command]
+pub async fn game_name() -> Option<String> {
+    tauri::async_runtime::spawn_blocking(foreground).await.ok().flatten()
 }

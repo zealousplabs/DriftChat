@@ -1,15 +1,15 @@
 'use strict';
 const {invoke}=window.__TAURI__.core;
 const {listen,emitTo}=window.__TAURI__.event;
-const defaults={lang:0,dark:true,tint:0,size:19,opacity:0,life:18,font:0,color:0,
- names:true,avatars:true,initials:false,outline:true,shadow:true,motion:true,auto:true,remember:true};
+const defaults={...studioDefaults,lang:0,dark:true,tint:0,size:19,opacity:0,life:18,font:0,color:0,
+ names:true,avatars:true,initials:false,outline:true,shadow:true,motion:true,auto:true,remember:false};
 const s={...defaults,...JSON.parse(localStorage.getItem('settings')||'{}'),locked:true};
 let state='Offline', visible=false, active=false, demo=null, generation=0, retry=null,
  attempts=0,account='',restore=null,keepHidden=false,queue=[],flush=null;
 const t=key=>T(key,s.lang);
 const choices=['Orange','Mint','Violet','Blue','Rose'];
 const samples=['Did you see that?!','One more round?','That was close!','Great game','Replay please','We did it!'];
-const sample=i=>({name:['Nova','Salem','Pixel','Rook','Juno','Mochi'][i],text:t(samples[i]),id:i});
+const sample=i=>({name:['Nova','Salem','Pixel','Rook','Juno','Mochi'][i],text:t(samples[i]),id:i,ping:i===1,reply:i===2?{name:'Nova',text:t(samples[0])}:null});
 const guild=$('guild'),room=$('room');
 const control=payload=>emitTo('overlay','control',payload);
 function status(key,reason=''){
@@ -22,8 +22,9 @@ function buttons(){
  $('connect').textContent=t(active||retry?'Disconnect':'Connect to Discord');
  $('demo').textContent=(demo?'■ ':'▷ ')+t(demo?'Stop demo':'Try demo');
  $('demo').disabled=active||!!retry;
+ $('status').textContent=paused?t('Paused'):t(state);
  $('toggle').textContent=t(visible?'Hide overlay':'Show overlay');
- renderKeys();renderFavorites();
+ renderKeys();renderFavorites();renderPins();
 }
 function empty(el,items=[]){
  el.replaceChildren(new Option('', ''),...items.map(([id,name])=>new Option((el===room?'# ':'')+name,id)));
@@ -38,17 +39,17 @@ function hints(){
  }
 }
 function render(){
- drawLogo();renderExtras();
+ drawLogo();renderExtras();studioRender();
  document.documentElement.lang=['en','ar','es','fr'][s.lang];
  document.documentElement.dir=s.lang===1?'rtl':'ltr';
  document.documentElement.classList.toggle('light',!s.dark);
- document.documentElement.style.setProperty('--accent',accents[s.tint]);
- document.documentElement.style.setProperty('--ink',s.dark?accents[s.tint]:['#b63f00','#007356','#6634bd','#075eab','#b12259'][s.tint]);
+ document.documentElement.style.setProperty('--accent',accent(s));
+ document.documentElement.style.setProperty('--ink',s.dark?accent(s):['#b63f00','#007356','#6634bd','#075eab','#b12259'][s.tint]);
  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
  $('status').textContent=t(state);buttons();hints();
  [...$('colors').children].forEach((b,n)=>{
    b.title=t(choices[n]);b.setAttribute('aria-label',b.title);
-   b.setAttribute('aria-pressed',n===s.tint);b.textContent=n===s.tint?'✓':'';
+   b.setAttribute('aria-pressed',!s.custom&&n===s.tint);b.textContent=!s.custom&&n===s.tint?'✓':'';
  });
  for(const el of document.querySelectorAll('.chat')){
    paint(el,s);el.replaceChildren(...[0,1,2].map(i=>row(sample(i),s)));
@@ -63,13 +64,15 @@ function wipe(){
  clearTimeout(flush);flush=null;queue=[];control({clear:true});
 }
 function enqueue(m){
- if(!visible)return;
+ if(!visible||paused||muted(m,s))return;
+ m.at=Date.now();
  if(queue.length===60)queue.shift();
  queue.push(m);
  if(!flush)flush=setTimeout(()=>{flush=null;control({batch:queue.splice(-40)});queue=[]},35);
 }
 function display(show,reset=false){
  visible=show;
+ if(!show)paused=false;
  if(!show)wipe();
  buttons();control({settings:s});
  invoke('overlay',{visible,locked:s.locked,restore:reset}).catch(e=>status('Connection error',String(e)));
@@ -87,7 +90,7 @@ function begin(again=false){
 }
 function end(reason=''){
  if(retry)clearTimeout(retry);
- retry=null;active=false;account='';restore=null;empty(guild);empty(room);wipe();
+ pins.clear();paused=false;retry=null;active=false;account='';restore=null;empty(guild);empty(room);wipe();
  invoke('session',{enabled:false,generation:++generation});
  if(s.auto&&attempts<5&&(reason==='lost'||(attempts&&reason==='missing'))){
    keepHidden=!visible;retry=setTimeout(()=>begin(true),Math.min(30000,1000*2**(++attempts)));
@@ -97,11 +100,11 @@ function end(reason=''){
 }
 function chooseGuild(){
  wipe();empty(room);
- invoke('subscribe',{guild:guild.value,channel:''});
+ subscribeRooms('');
  status(guild.value?'Loading text channels…':'Connected');
 }
 function chooseRoom(){
- wipe();invoke('subscribe',{guild:guild.value,channel:room.value});
+ wipe();subscribeRooms(room.value);
  if(room.value){status('Subscribing to channel…');if(!keepHidden)display(true)}
  else status('Connected');
  keepHidden=false;
@@ -130,12 +133,22 @@ function rpcEvent({payload:p}){
    restore=null;break;
  case 'live':
    if(room.value===d.channel){attempts=0;status('Listening');remember()}break;
- case 'message':if(d.channel===room.value)enqueue(d);break;
+ case 'message':
+   if(d.channel===room.value||pins.has(d.channel)){
+     d.self=account;d.ping=!!account&&(d.mentions?.includes(account)||d.text.includes('<@'+account+'>')||d.text.includes('<@!'+account+'>'));
+     if(pins.size)d.label=pins.get(d.channel)||roomTitle();
+     enqueue(d);
+   }
+   break;
  case 'error':end(d.reason);break;
  }
 }
 function shortcut(k){
- if(k===0)display(!visible);
+ if(k===4){keepHidden=true;display(false);return}
+ if(k===5){if(visible){paused=!paused;buttons()}return}
+ if(k===6){wipe();return}
+ if(k===7){if(profiles.length)loadProfile(profiles[(profiles.findIndex(p=>p.name===selected)+1)%profiles.length].name);return}
+ if(k===0){keepHidden=visible;display(!visible)}
  if(k===1)$('locked').click();
  if(k===2||k===3){s.opacity=Math.min(100,Math.max(0,s.opacity+(k===2?5:-5)));render()}
 }
@@ -149,6 +162,7 @@ for(const [k,title] of Object.entries({auto:'Auto reconnect',remember:'Remember 
  l.innerHTML='<span data-t="'+title+'"></span><input type="checkbox" id="'+k+'">';
  $(['auto','remember'].includes(k)?'connection':'style').append(l);
 }
+createStudioControls();
 for(const input of document.querySelectorAll('[type=checkbox]')){
  const k=input.id;if(['startup','daily','privateFeed'].includes(k))continue;input.checked=s[k];
  input.onchange=()=>{
@@ -159,6 +173,7 @@ for(const input of document.querySelectorAll('[type=checkbox]')){
    else remember();
   }
   if(k==='auto'&&!s.auto&&retry)end();
+  if(k==='detect')lastGame='';
   if(k==='locked')display(visible);
   render();
  };
@@ -168,9 +183,9 @@ for(const k of ['language','font','color']){
  $(k).onchange=()=>{s[key]=$(k).selectedIndex;render()};
 }
 accents.forEach((color,i)=>{
- const b=document.createElement('button');b.style.background=color;b.onclick=()=>{s.tint=i;render()};$('colors').append(b);
+ const b=document.createElement('button');b.style.background=color;b.onclick=()=>{s.custom="";s.tint=i;render()};$('colors').append(b);
 });
-$('settings').onclick=()=>{$('home').hidden=!$('home').hidden;$('prefs').hidden=!$('home').hidden;buttons()};
+$('settings').onclick=()=>page($('home').hidden?'home':'prefs');
 $('demo').onclick=test;
 $('reset').onclick=()=>display(visible,true);
 $('toggle').onclick=()=>display(!visible);
@@ -185,12 +200,12 @@ for(const destination of ['website','support','releases']){
 const logo=new Image(),canvas=$('brand'),ctx=canvas.getContext('2d');
 let drawn=-1;
 function drawLogo(){
- if(!logo.complete||!logo.naturalWidth||drawn===s.tint)return;
+ if(!logo.complete||!logo.naturalWidth||drawn===accent(s))return;
  ctx.drawImage(logo,0,0,256,256);
- drawn=s.tint;
- if(!s.tint)return;
+ drawn=accent(s);
+ if(!s.tint&&!s.custom)return;
  const pixels=ctx.getImageData(0,0,256,256),data=pixels.data;
- const rgb=accents[s.tint].slice(1).match(/../g).map(x=>parseInt(x,16));
+ const rgb=accent(s).slice(1).match(/../g).map(x=>parseInt(x,16));
  for(let i=0;i<data.length;i+=4){
    const a=Math.min(1,Math.max(0,(data[i]-data[i+2])/222));
    if(a>0)for(let c=0;c<3;c++)data[i+c]=8+(rgb[c]-8)*a;
@@ -199,13 +214,13 @@ function drawLogo(){
 }
 logo.onload=drawLogo;logo.src='logo.png';
 
-const standard=['Ctrl+Alt+KeyO','Ctrl+Alt+KeyL','Ctrl+Alt+ArrowUp','Ctrl+Alt+ArrowDown'];
-const actions=['Toggle overlay','Toggle click through','Increase opacity','Decrease opacity'];
+const standard=['Ctrl+Alt+KeyO','Ctrl+Alt+KeyL','Ctrl+Alt+ArrowUp','Ctrl+Alt+ArrowDown','Ctrl+Alt+KeyH','Ctrl+Alt+KeyP','Ctrl+Alt+KeyC','Ctrl+Alt+KeyN'];
+const actions=['Toggle overlay','Toggle click through','Increase opacity','Decrease opacity','Privacy hide','Pause chat','Clear chat','Next profile'];
 const supported=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|F([1-9]|1[0-9]|2[0-4])|Space|Home|End|PageUp|PageDown|Insert)$/;
 let bindings=standard.slice(),registered=[],recording=-1,updating=false,notice='';
 try{
  const saved=JSON.parse(localStorage.getItem('shortcuts'));
- if(Array.isArray(saved)&&saved.length===4&&saved.every(x=>typeof x==='string'&&x.length<=48&&(!x||supported.test(x.split('+').pop()))))bindings=saved;
+ if(Array.isArray(saved)&&[4,8].includes(saved.length)&&saved.every(x=>typeof x==='string'&&x.length<=48&&(!x||supported.test(x.split('+').pop()))))bindings=saved.concat(standard.slice(saved.length).map(k=>saved.includes(k)?'':k));
 }catch{}
 const keyButtons=actions.map((action,i)=>{
  const line=document.createElement('div'),label=document.createElement('span'),btn=document.createElement('button');
@@ -256,7 +271,7 @@ document.onkeydown=e=>{
  if(index>=0){e.preventDefault();if(!registered[index])shortcut(index)}
 };
 async function init(){
- initExtras();
+ initExtras();initStudio();
  empty(guild);empty(room);
  await listen('ready',()=>control({settings:s}));
  await listen('hotkey',e=>{if(recording<0&&!updating)shortcut(e.payload)});

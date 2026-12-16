@@ -20,10 +20,10 @@ function load(){
  calls.push([k,v]);
  if(k==='layout')return [-600,30,400,500];
  if(k==='startup')return !!v.enabled;
- if(k==='check_updates')return '0.7.0';
+ if(k==='check_updates')return '0.10.0';
  return [true,false,true,true]
  }}}}});
- for(const f of ['i18n','chat','features','app'])vm.runInContext(fs.readFileSync('ui/'+f+'.js','utf8'),ctx);
+ for(const f of ['i18n','chat','studio','features','app'])vm.runInContext(fs.readFileSync('ui/'+f+'.js','utf8'),ctx);
  return code=>vm.runInContext(code,ctx);
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
@@ -77,8 +77,38 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  await run("$('startup').checked=true;$('startup').onchange()");
  assert.equal(calls.at(-1)[1].enabled,true);
  await run("checkRelease()");
- assert.equal(run("latest"),'0.7.0');assert.equal(run("$('updateBanner').hidden"),false);
+ assert.equal(run("latest"),'0.10.0');assert.equal(run("$('updateBanner').hidden"),false);
  const checks=calls.length;
  run("$('daily').checked=true;dailyCheck()");assert.equal(calls.length,checks);
  console.log('Passed profiles, favorites, position, tray, startup and daily update control tests.');
+ run("state='Listening';room.value='555';$('pin').click()");
+ assert.equal(calls.at(-1)[1].extra.join(),'555');
+ run("room.value='666';$('pin').click();room.value='777';$('pin').click();room.value='888';$('pin').click()");
+ assert.equal(run('pins.size'),3);
+ run("visible=true;shortcut(4)");
+ assert.equal(run('visible'),false);assert.equal(run('keepHidden'),true);
+ assert.equal(run('bindings.length'),8);
+ run("s.keywords='hidden, test';s.users='foo,123';s.noBots=true");
+ for(const m of [{text:'HIDDEN'},{name:'FOO'},{id:'123'},{bot:true}]){
+  assert.ok(run('muted('+JSON.stringify(m)+',s)'));
+ }
+ assert.equal(run("muted({name:'Other',text:'hello'},s)"),false);
+ const json=run('JSON.stringify(themeData())');
+ assert.ok(!/keywords|users|detect|avatars|media|555|hidden/.test(json));
+ run("applyTheme(JSON.stringify({size:30,custom:'#12abcd'}))");
+ assert.equal(run('accent(s)'),'#12abcd');
+ for(const data of [{size:9999},{custom:'red'},{family:'url(foo)'},{detect:true},{size:12,keywords:'hi'}]){
+  assert.throws(()=>run('applyTheme(JSON.stringify('+JSON.stringify(data)+'))'));
+ }
+ assert.equal(run('s.size'),30);
+ const prior=images.length;
+ run("row({text:'<a:yay:123> <@1>',self:'1',name:'A'},s)");
+ assert.equal(images.at(-1).src,'https://cdn.discordapp.com/emojis/123.gif?size=48');
+ run("s.media=true;row({text:'hi',name:'A',image:'https://outside.invalid/x'},s)");
+ assert.equal(images.length,prior+1);
+ run("s.eco=true;row({text:'<a:yay:123>',name:'A'},s)");
+ assert.equal(images.length,prior+1);
+ assert.equal(run("row({text:'Hi',name:'A',ping:true},s).className.includes('ping')"),true);
+ assert.equal(run("row({text:'Hi',name:'A',reply:{name:'foo',text:'secret'}},s).children.some(e=>e.className==='quote')"),false);
+ console.log('Passed pin limit, privacy hide, user and keyword filters, theme isolation, emoji and media, performance and highlights.');
 })().catch(e=>{console.error(e);process.exitCode=1});

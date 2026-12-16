@@ -77,3 +77,35 @@ output{color:var(--ink);font-weight:600}
 #home .column{gap:12px}
 header{flex-wrap:wrap}
 @media(max-width:745px){#tray{margin-inline-start:auto}#tray:not([hidden])+#settings{margin-inline-start:0}}
+.bubble,.ping{padding:.25em .5em;border-radius:.55em;background:rgba(13,13,18,.71);align-self:flex-start;max-width:100%}
+.ping{border-inline-start:.22em solid var(--accent);background:linear-gradient(#18151be6,#18151be6),var(--accent)}
+.quote{font-size:.78em;opacity:.86;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.stamp,.channel,.repeat{font-size:.72em;margin-inline-end:.5em;font-variant-numeric:tabular-nums;color:#fff}
+.channel,.repeat{display:inline-block;background:var(--accent);padding:.05em .45em;border-radius:5px;color:#101012;text-shadow:none}
+.emote{height:1.35em;vertical-align:middle}
+.attachment{display:block;max-width:90%;object-fit:contain;margin-top:4px;border-radius:8px}
+#tabs{display:flex;gap:6px;flex-wrap:wrap;margin-block:0 14px}
+#tabs button{flex:1;background:none;border-color:transparent;color:var(--mute);white-space:nowrap}
+#tabs button[aria-pressed=true]{background:var(--card);border-color:var(--edge);color:var(--ink)}
+#more,#gaming,#legal{min-height:0}
+.promise{font-size:12px;color:var(--ink)}
+#pins{display:flex;gap:5px;flex-wrap:wrap}
+#pins button{padding:5px 9px;color:var(--ink);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pin{padding:8px}
+.monitor{display:grid;gap:5px;min-width:0}
+#screen{font-size:12px;padding:6px;max-width:165px}
+.stack{display:grid;grid-template-columns:100%;gap:6px}
+input[type=text],textarea{background:var(--control);color:var(--text);font:inherit;border:1px solid var(--edge);border-radius:8px;padding:9px;min-width:0}
+#family{max-width:52%}
+input[type=color]{border:0;background:none;width:66px;height:32px}
+textarea{resize:vertical;font:12px monospace;user-select:text}
+#rules,#deck{display:grid;gap:10px;overflow-wrap:anywhere}
+#deck kbd{color:var(--ink)}
+#legal pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 system-ui;margin:0;max-height:68vh;overflow:auto;user-select:text}
+#legal p,#legal strong{margin:0;line-height:1.5}
+#legal strong{color:var(--ink)}
+#more .scene{flex:none;height:210px}
+#customize input[type=range]{max-width:40%;margin:0}
+
+#hex{width:92px;margin-inline-start:auto}
+#tabs{position:sticky;top:0;background:var(--bg);z-index:5;padding-block:6px}

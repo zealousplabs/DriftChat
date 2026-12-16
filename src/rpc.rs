@@ -13,7 +13,7 @@ const ID: &str = "1582642643450593342";
 const REDIRECT: &str = "http://127.0.0.1:38473/callback";
 const SCOPES: [&str; 2] = ["rpc", "messages.read"];
 type Result<T> = std::result::Result<T, String>;
-pub type Selection = (String, String);
+pub type Selection = (String, String, Vec<String>);
 
 #[cfg(windows)]
 async fn connect() -> Result<tokio::net::windows::named_pipe::NamedPipeClient> {
@@ -67,7 +67,7 @@ async fn exchange(code: &str, verifier: &str) -> Result<String> {
         .build()
         .map_err(|_| "TLS")?
         .post("https://discord.com/api/oauth2/token")
-        .header("User-Agent", "DriftChat/0.4")
+        .header("User-Agent", concat!("DriftChat/",env!("CARGO_PKG_VERSION")))
         .form(&[
             ("client_id", ID),
             ("grant_type", "authorization_code"),
@@ -106,6 +106,7 @@ struct Link<W> {
     frames: mpsc::Receiver<Result<(u32, Value)>>,
     reader: tokio::task::JoinHandle<()>,
     seq: u64,
+    pending: std::collections::VecDeque<Value>,
 }
 impl<W> Drop for Link<W> {
     fn drop(&mut self) {
@@ -131,6 +132,7 @@ fn link<S: AsyncRead + AsyncWrite + Send + Unpin + 'static>(
         frames,
         reader,
         seq: 0,
+        pending: Default::default(),
     }
 }
 impl<W: AsyncWrite + Unpin> Link<W> {
@@ -175,6 +177,10 @@ impl<W: AsyncWrite + Unpin> Link<W> {
                 loop {
                     let mut reply = self.next().await?;
                     if reply["nonce"] != nonce {
+                        if reply["evt"] == "MESSAGE_CREATE" && matches!(cmd,"GET_CHANNELS"|"SUBSCRIBE"|"UNSUBSCRIBE") {
+                            if self.pending.len() >= 40 { self.pending.pop_front(); }
+                            self.pending.push_back(reply);
+                        }
                         continue;
                     }
                     if reply["evt"] == "ERROR" {
@@ -220,16 +226,27 @@ fn message(v: &Value, active: &str) -> Option<Value> {
         .or(author["username"].as_str())
         .unwrap_or("?");
     let text = m["content"].as_str().unwrap_or("").trim();
-    static EMOJI: OnceLock<regex::Regex> = OnceLock::new();
-    let body = if text.is_empty() {
-        "[media]".to_owned()
-    } else {
-        let re = EMOJI.get_or_init(|| regex::Regex::new(r"<a?:(\w+):\d+>").unwrap());
-        re.replace_all(text, ":$1:").chars().take(450).collect()
-    };
-    Some(
-        json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),"id":author["id"],"avatar":avatar,"text":body}),
-    )
+    let body = if text.is_empty() { "[media]".to_owned() } else { text.chars().take(450).collect() };
+    let quoted = &m["referenced_message"];
+    let reply = if quoted.is_object() && quoted["blocked"] != true {
+        let a = &quoted["author"];
+        json!({"name":a["global_name"].as_str().or(a["username"].as_str()).unwrap_or("?").chars().take(50).collect::<String>(),
+            "id":a["id"],"bot":a["bot"]==true,
+            "text":quoted["content"].as_str().unwrap_or("").chars().take(450).collect::<String>()})
+    } else { Value::Null };
+    let mentions: Vec<_> = m["mentions"].as_array().into_iter().flatten().take(100)
+        .filter_map(|u| u["id"].as_str().or(u.as_str())).collect();
+    let image = m["attachments"].as_array().into_iter().flatten().find_map(|a| {
+        let url = a["url"].as_str()?;
+        let file = a["filename"].as_str()?;
+        if !url.starts_with("https://cdn.discordapp.com/attachments/") || url.len()>2048
+          || file.starts_with("SPOILER_") || a["size"].as_u64()? > 4_194_304
+          || !matches!(a["content_type"].as_str()?, "image/png"|"image/jpeg"|"image/webp"|"image/gif") {return None;}
+        Some(url)
+    });
+    Some(json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),
+      "id":author["id"],"username":author["username"],"avatar":avatar,"text":body,"bot":author["bot"]==true,
+      "mentions":mentions,"reply":reply,"image":image,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
 }
 fn choices(data: &Value, channels: bool) -> Vec<Value> {
     data.as_array()
@@ -277,17 +294,19 @@ pub async fn run(
     emit(
         json!({"kind":"servers","account":user["user"]["id"],"items":choices(&servers["guilds"],false)}),
     );
-    let (mut guild, mut active) = Selection::default();
+    let mut guild = String::new();
+    let mut active: Vec<String> = Vec::new();
     loop {
-        tokio::select! {
+        let packet = tokio::select! {
             biased;
             changed=selection.changed()=>{
                 if changed.is_err(){return Ok(())}
-                let(g,c)=selection.borrow_and_update().clone();
-                if !active.is_empty()&&(guild!=g||active!=c){
-                    ipc.call("UNSUBSCRIBE",json!({"channel_id":active})).await?;
-                    active.clear();
+                let (g,c,extra)=selection.borrow_and_update().clone();
+                let wanted = channels(&g,&c,extra);
+                for old in active.iter().filter(|id| !wanted.contains(id)) {
+                    ipc.call("UNSUBSCRIBE",json!({"channel_id":old})).await?;
                 }
+                active.retain(|id| wanted.contains(id));
                 if guild!=g{
                     guild=g;
                     if !guild.is_empty(){
@@ -295,19 +314,35 @@ pub async fn run(
                         emit(json!({"kind":"rooms","guild":guild,"items":choices(&rooms["channels"],true)}));
                     }
                 }
-                if !guild.is_empty()&&!c.is_empty()&&c!=active{
-                    ipc.call("SUBSCRIBE",json!({"channel_id":c})).await?;
-                    active=c;
-                    emit(json!({"kind":"live","channel":active}));
+                for id in wanted {
+                    if !active.contains(&id) {
+                        ipc.call("SUBSCRIBE",json!({"channel_id":id})).await?;
+                        active.push(id);
+                    }
                 }
+                if !c.is_empty() && active.contains(&c) {emit(json!({"kind":"live","channel":c}));}
+                continue
             }
-            packet=ipc.frames.recv()=>{
-                if let Some(v)=ipc.process(packet.ok_or("lost")??).await?{
-                    if let Some(row)=message(&v,&active){emit(row)}
-                }
+            _=std::future::ready(()), if !ipc.pending.is_empty()=>ipc.pending.pop_front(),
+            packet=ipc.frames.recv()=>ipc.process(packet.ok_or("lost")??).await?,
+        };
+        if let Some(v)=packet {
+            if let Some(id)=v["data"]["channel_id"].as_str().filter(|id|active.iter().any(|a|a.as_str()==*id)) {
+                if let Some(row)=message(&v,id){ emit(row); }
             }
         }
     }
+}
+
+fn channels(guild:&str, primary:&str, extra:Vec<String>) -> Vec<String> {
+    let mut ids=Vec::new();
+    for id in std::iter::once(primary.to_owned()).filter(|_|!guild.is_empty()).chain(extra) {
+        if !id.is_empty() && id.len()<=20 && id.bytes().all(|b|b.is_ascii_digit()) && !ids.contains(&id) {
+            ids.push(id);
+            if ids.len()==4 {break;}
+        }
+    }
+    ids
 }
 
 #[cfg(test)]
@@ -324,10 +359,29 @@ mod tests {
         assert_eq!(args["scopes"], json!(["rpc", "messages.read"]));
     }
     #[test]
+    fn multiple() {
+        assert_eq!(channels("1","2",vec!["2".into(),"4".into(),"bad".into()]),["2","4"]);
+        assert_eq!(channels("","",vec!["4".into()]),["4"]);
+    }
+    #[test]
+    fn media_and_replies() {
+        let mut event=json!({"evt":"MESSAGE_CREATE","data":{"channel_id":"5","message":{
+            "author":{"id":"9","bot":true},"mentions":[{"id":"4"}],
+            "referenced_message":{"blocked":true,"content":"private"},
+            "attachments":[{"filename":"photo.png","content_type":"image/png","size":200,
+                "url":"https://cdn.discordapp.com/attachments/5/6/photo.png"}]}}});
+        let shown=message(&event,"5").unwrap();
+        assert_eq!(shown["mentions"],json!(["4"]));
+        assert!(shown["reply"].is_null());
+        assert!(shown["image"].is_string());
+        event["data"]["message"]["attachments"][0]["filename"]=json!("SPOILER_photo.png");
+        assert!(message(&event,"5").unwrap()["image"].is_null());
+    }
+    #[test]
     fn filters() {
         let mut event = json!({"evt":"MESSAGE_CREATE","data":{"channel_id":"23","message":{"content":"سلام <:hi:12>","author":{"id":"1","username":"Sam"}}}});
         assert!(message(&event, "24").is_none());
-        assert_eq!(message(&event, "23").unwrap()["text"], "سلام :hi:");
+        assert_eq!(message(&event, "23").unwrap()["text"], "سلام <:hi:12>");
         for hash in ["0123456789abcdef0123456789abcdef", "a_0123456789abcdef0123456789abcdef"] {
             event["data"]["message"]["author"]["avatar"] = json!(hash);
             assert_eq!(message(&event, "23").unwrap()["avatar"], hash);
