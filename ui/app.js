@@ -2,10 +2,10 @@
 const {invoke}=window.__TAURI__.core;
 const {listen,emitTo}=window.__TAURI__.event;
 const defaults={lang:0,dark:true,tint:0,size:19,opacity:0,life:18,font:0,color:0,
- names:true,initials:false,outline:true,shadow:true,motion:true,auto:true,remember:true};
+ names:true,avatars:true,initials:false,outline:true,shadow:true,motion:true,auto:true,remember:true};
 const s={...defaults,...JSON.parse(localStorage.getItem('settings')||'{}'),locked:true};
 let state='Offline', visible=false, active=false, demo=null, generation=0, retry=null,
- attempts=0,account='',restore=null,global=false,keepHidden=false,queue=[],flush=null;
+ attempts=0,account='',restore=null,keepHidden=false,queue=[],flush=null;
 const t=key=>T(key,s.lang);
 const choices=['Orange','Mint','Violet','Blue','Rose'];
 const samples=['Did you see that?!','One more round?','That was close!','Great game','Replay please','We did it!'];
@@ -23,7 +23,7 @@ function buttons(){
  $('demo').textContent=(demo?'■ ':'▷ ')+t(demo?'Stop demo':'Try demo');
  $('demo').disabled=active||!!retry;
  $('toggle').textContent=t(visible?'Hide overlay':'Show overlay');
- $('global').textContent=t(global?'Global shortcuts':'In-app shortcuts only');
+ renderKeys();
 }
 function empty(el,items=[]){
  el.replaceChildren(new Option('', ''),...items.map(([id,name])=>new Option((el===room?'# ':'')+name,id)));
@@ -38,6 +38,7 @@ function hints(){
  }
 }
 function render(){
+ drawLogo();
  document.documentElement.lang=['en','ar','es','fr'][s.lang];
  document.documentElement.dir=s.lang===1?'rtl':'ltr';
  document.documentElement.classList.toggle('light',!s.dark);
@@ -140,7 +141,7 @@ for(const [k,title,min,max] of [['size','Text size',12,42],['opacity','Backgroun
  div.innerHTML='<label for="'+k+'"><span data-t="'+title+'"></span><output id="'+k+'Val"></output></label><input type="range" id="'+k+'" min="'+min+'" max="'+max+'">';
  $('sliders').append(div);$(k).oninput=()=>{s[k]=+$(k).value;render()};
 }
-for(const [k,title] of Object.entries({auto:'Auto reconnect',remember:'Remember channel',names:'Color usernames',initials:'Message initials',outline:'Text outline',shadow:'Shadow',motion:'Smooth scrolling'})){
+for(const [k,title] of Object.entries({auto:'Auto reconnect',remember:'Remember channel',names:'Color usernames',avatars:'Profile pictures',initials:'Message initials',outline:'Text outline',shadow:'Shadow',motion:'Smooth scrolling'})){
  const l=document.createElement('label');
  l.innerHTML='<span data-t="'+title+'"></span><input type="checkbox" id="'+k+'">';
  $(['auto','remember'].includes(k)?'connection':'style').append(l);
@@ -149,6 +150,7 @@ for(const input of document.querySelectorAll('[type=checkbox]')){
  const k=input.id;input.checked=s[k];
  input.onchange=()=>{
   s[k]=input.checked;
+  if(k==='avatars')$('initials').disabled=s.avatars;
   if(k==='remember'){
    if(!s.remember){restore=null;Object.keys(localStorage).filter(k=>k.startsWith('room:')).forEach(k=>localStorage.removeItem(k))}
    else remember();
@@ -172,17 +174,91 @@ $('toggle').onclick=()=>display(!visible);
 $('connect').onclick=()=>active||retry?end():begin();
 guild.onchange=()=>{restore=null;keepHidden=false;chooseGuild()};
 room.onchange=()=>{keepHidden=false;chooseRoom()};
+for(const destination of ['website','support']){
+ $(destination).onclick=()=>invoke('open_link',{destination}).catch(()=>{
+   $('error').hidden=false;$('error').textContent=t('Link error');
+ });
+}
+const logo=new Image(),canvas=$('brand'),ctx=canvas.getContext('2d');
+let drawn=-1;
+function drawLogo(){
+ if(!logo.complete||!logo.naturalWidth||drawn===s.tint)return;
+ ctx.drawImage(logo,0,0,256,256);
+ drawn=s.tint;
+ if(!s.tint)return;
+ const pixels=ctx.getImageData(0,0,256,256),data=pixels.data;
+ const rgb=accents[s.tint].slice(1).match(/../g).map(x=>parseInt(x,16));
+ for(let i=0;i<data.length;i+=4){
+   const a=Math.min(1,Math.max(0,(data[i]-data[i+2])/222));
+   if(a>0)for(let c=0;c<3;c++)data[i+c]=8+(rgb[c]-8)*a;
+ }
+ ctx.putImageData(pixels,0,0);
+}
+logo.onload=drawLogo;logo.src='logo.png';
+
+const standard=['Ctrl+Alt+KeyO','Ctrl+Alt+KeyL','Ctrl+Alt+ArrowUp','Ctrl+Alt+ArrowDown'];
+const actions=['Toggle overlay','Toggle click through','Increase opacity','Decrease opacity'];
+const supported=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|F([1-9]|1[0-9]|2[0-4])|Space|Home|End|PageUp|PageDown|Insert)$/;
+let bindings=standard.slice(),registered=[],recording=-1,updating=false,notice='';
+try{
+ const saved=JSON.parse(localStorage.getItem('shortcuts'));
+ if(Array.isArray(saved)&&saved.length===4&&saved.every(x=>typeof x==='string'&&x.length<=48&&(!x||supported.test(x.split('+').pop()))))bindings=saved;
+}catch{}
+const keyButtons=actions.map((action,i)=>{
+ const line=document.createElement('div'),label=document.createElement('span'),btn=document.createElement('button');
+ line.className='line';label.dataset.t=action;
+ btn.onclick=()=>{if(!updating){recording=recording===i?-1:i;notice='';renderKeys()}};
+ btn.onblur=()=>{if(recording===i){recording=-1;notice='';renderKeys()}};
+ line.append(label,btn);$('bindings').append(line);return btn;
+});
+function renderKeys(){
+ const local=[];
+ keyButtons.forEach((btn,i)=>{
+  const fallback=!!bindings[i]&&!registered[i];
+  if(fallback)local.push(t(actions[i]));
+  btn.disabled=updating;
+  btn.setAttribute('aria-pressed',recording===i);
+  btn.classList.toggle('local',fallback);
+  btn.textContent=recording===i?t('Press keys…'):bindings[i].replace(/Key(?=[A-Z])|Digit/g,'').replace('ArrowUp','↑').replace('ArrowDown','↓').replaceAll('+',' + ')||t('Off');
+  btn.setAttribute('aria-label',t(actions[i])+' · '+btn.textContent);
+ });
+ $('restoreKeys').disabled=updating;
+ $('global').textContent=notice?t(notice):recording>=0?t('Recording help'):local.length?t('In-app shortcuts only')+' · '+local.join(', '):t('Shortcut help');
+}
+async function registerKeys(){
+ updating=true;recording=-1;notice='';renderKeys();
+ try{registered=await invoke('global_keys',{bindings})}
+ catch{registered=[]}
+ updating=false;localStorage.setItem('shortcuts',JSON.stringify(bindings));renderKeys();
+}
+$('restoreKeys').onclick=()=>{bindings=standard.slice();registerKeys()};
 document.onkeydown=e=>{
- if(global||!e.ctrlKey||!e.altKey||e.repeat)return;
- const k=['KeyO','KeyL','ArrowUp','ArrowDown'].indexOf(e.code);
- if(k>=0){e.preventDefault();shortcut(k)}
+ if(updating)return;
+ const combo=[e.ctrlKey&&'Ctrl',e.altKey&&'Alt',e.shiftKey&&'Shift',e.code].filter(Boolean).join('+');
+ if(recording>=0){
+  e.preventDefault();
+  if(e.repeat||/^(Control|Shift|Alt|Meta)/.test(e.code))return;
+  if(e.code==='Escape'){recording=-1;notice='';renderKeys();return}
+  const clear=['Delete','Backspace'].includes(e.code);
+  if(!clear&&(e.metaKey||!supported.test(e.code)||!(e.ctrlKey||e.altKey||/^F\d+$/.test(e.code)))){
+   notice='Recording help';renderKeys();return;
+  }
+  if(!clear&&bindings.some((key,i)=>i!==recording&&key===combo)){
+   notice='Already assigned';renderKeys();return;
+  }
+  bindings[recording]=clear?'':combo;registerKeys();return;
+ }
+ if(e.metaKey||e.repeat)return;
+ const index=bindings.indexOf(combo);
+ if(index>=0){e.preventDefault();if(!registered[index])shortcut(index)}
 };
 async function init(){
  empty(guild);empty(room);
  await listen('ready',()=>control({settings:s}));
- await listen('hotkey',e=>shortcut(e.payload));
+ await listen('hotkey',e=>{if(recording<0&&!updating)shortcut(e.payload)});
  await listen('rpc',rpcEvent);
- global=await invoke('global_keys');
+ $('initials').disabled=s.avatars;
+ await registerKeys();
  render();
 }
 init();

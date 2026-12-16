@@ -210,6 +210,10 @@ fn message(v: &Value, active: &str) -> Option<Value> {
         return None;
     }
     let author = &m["author"];
+    let avatar = author["avatar"].as_str().filter(|hash| {
+        let digest = hash.strip_prefix("a_").unwrap_or(hash);
+        digest.len() == 32 && digest.bytes().all(|c| c.is_ascii_hexdigit())
+    });
     let name = m["nick"]
         .as_str()
         .or(author["global_name"].as_str())
@@ -224,7 +228,7 @@ fn message(v: &Value, active: &str) -> Option<Value> {
         re.replace_all(text, ":$1:").chars().take(450).collect()
     };
     Some(
-        json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),"id":author["id"],"text":body}),
+        json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),"id":author["id"],"avatar":avatar,"text":body}),
     )
 }
 fn choices(data: &Value, channels: bool) -> Vec<Value> {
@@ -324,6 +328,12 @@ mod tests {
         let mut event = json!({"evt":"MESSAGE_CREATE","data":{"channel_id":"23","message":{"content":"سلام <:hi:12>","author":{"id":"1","username":"Sam"}}}});
         assert!(message(&event, "24").is_none());
         assert_eq!(message(&event, "23").unwrap()["text"], "سلام :hi:");
+        for hash in ["0123456789abcdef0123456789abcdef", "a_0123456789abcdef0123456789abcdef"] {
+            event["data"]["message"]["author"]["avatar"] = json!(hash);
+            assert_eq!(message(&event, "23").unwrap()["avatar"], hash);
+        }
+        event["data"]["message"]["author"]["avatar"] = json!("../bad");
+        assert!(message(&event, "23").unwrap()["avatar"].is_null());
         event["data"]["message"]["blocked"] = json!(true);
         assert!(message(&event, "23").is_none());
         assert_eq!(

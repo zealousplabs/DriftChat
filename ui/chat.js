@@ -12,9 +12,15 @@ function row(m,s){
  const div=document.createElement('div');div.className='msg';div.dir='auto';
  const label=document.createElement('strong');label.textContent=m.name;label.dir='auto';
  label.style.color=s.names?names[(Number(String(m.id).slice(-6))||0)%6]:accents[s.tint];
- if(s.initials){
+ if(s.avatars||s.initials){
  const b=document.createElement('span');b.className='badge';b.style.backgroundColor=label.style.color;
  b.textContent=Array.from(m.name)[0]||'';div.append(b);
+ if(s.avatars && /^[0-9]{1,20}$/.test(m.id) && /^(a_)?[a-f0-9]{32}$/i.test(m.avatar)){
+   const img=new Image();
+   img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';
+   img.onload=()=>b.replaceChildren(img);
+   img.src='https://cdn.discordapp.com/avatars/'+m.id+'/'+m.avatar+'.png?size=64';
+ }
  }
  const body=document.createElement('bdi');body.textContent=m.text;div.append(label,body);return div;
 }

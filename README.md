@@ -20,7 +20,13 @@ Select **Try demo** to test the overlay without Discord. For live chat, sign in 
 
 Switch off **Click through** to drag the top bar or resize from the bottom right. Turn it back on to pass clicks through. Choose a background of zero for text alone. Fade after at zero keeps messages on screen until they scroll out. Settings includes English, العربية, Español and Français, light and dark modes, five accents, font options, colored names, initials, outlines, shadows and motion. Chat preview uses examples. Minimize the control panel while watching. Closing it quits both windows.
 
-| Shortcut | Action |
+In **Settings → Shortcuts**, select an action and press a new combination. Use Ctrl or Alt with a letter, number, arrow, Space, Home, End, Page Up, Page Down or Insert. Function keys also work alone. Esc cancels, Delete clears a binding and Reset shortcuts restores the defaults. Each binding is saved locally. If a shortcut is unavailable globally, the panel lists it as in-app only.
+
+Settings also links to [ZealousP Labs](https://zealousp.com/) and [Ko-fi](https://ko-fi.com/zealousplabs) in your default browser.
+
+The header logo follows the accent. The installed icon and Discord consent logo stay orange. **Profile pictures** loads 64 px images from Discord’s CDN when an author has a custom avatar. Initials appear while loading and when a picture is unavailable. Switch off profile pictures to stop avatar requests and choose initials or text alone. Demo messages use initials.
+
+| Default shortcut | Action |
 | --- | --- |
 | Ctrl + Alt + O | Show or hide |
 | Ctrl + Alt + L | Toggle click-through |

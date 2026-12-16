@@ -54,8 +54,41 @@ mod desktop {
         }
     }
     #[tauri::command]
-    fn global_keys(state: State<StateData>) -> bool {
-        state.global.load(Ordering::Relaxed)
+    async fn global_keys(app: AppHandle, bindings: [String; 4]) -> [bool; 4] {
+        let mut registered = [false; 4];
+        if !app.state::<StateData>().global.load(Ordering::Relaxed) {
+            return registered;
+        }
+        let keys = app.global_shortcut();
+        if keys.unregister_all().is_err() {
+            return registered;
+        }
+        for (index, key) in bindings.iter().enumerate() {
+            if key.is_empty() || key.len() > 48 || bindings[..index].contains(key) {
+                continue;
+            }
+            registered[index] = keys.on_shortcut(key.as_str(), move |app, _, ev| {
+                if ev.state() == ShortcutState::Pressed {
+                    let _ = app.emit_to("main", "hotkey", index);
+                }
+            }).is_ok();
+        }
+        registered
+    }
+    #[tauri::command]
+    fn open_link(destination: String) -> Result<(), String> {
+        let url = match destination.as_str() {
+            "website" => "https://zealousp.com/",
+            "support" => "https://ko-fi.com/zealousplabs",
+            _ => return Err("Unknown destination".into()),
+        };
+        #[cfg(target_os = "windows")]
+        let mut browser = std::process::Command::new("explorer.exe");
+        #[cfg(not(target_os = "windows"))]
+        let mut browser = std::process::Command::new("xdg-open");
+        let mut child = browser.arg(url).spawn().map_err(|e| e.to_string())?;
+        std::thread::spawn(move || { let _ = child.wait(); });
+        Ok(())
     }
     fn reset(app: &AppHandle) -> tauri::Result<()> {
         let overlay = app.get_webview_window("overlay").unwrap();
@@ -122,7 +155,8 @@ mod desktop {
                 session,
                 subscribe,
                 overlay,
-                global_keys
+                global_keys,
+                open_link
             ])
             .setup(|app| {
                 if restore_geometry(app.handle()).is_none() {
@@ -136,27 +170,7 @@ mod desktop {
                     .plugin(tauri_plugin_global_shortcut::Builder::new().build())
                     .is_ok()
                 {
-                    let keys = app.global_shortcut();
-                    let ok = [
-                        "Ctrl+Alt+O",
-                        "Ctrl+Alt+L",
-                        "Ctrl+Alt+ArrowUp",
-                        "Ctrl+Alt+ArrowDown",
-                    ]
-                    .into_iter()
-                    .enumerate()
-                    .all(|(index, key)| {
-                        keys.on_shortcut(key, move |app, _, ev| {
-                            if ev.state() == ShortcutState::Pressed {
-                                let _ = app.emit_to("main", "hotkey", index);
-                            }
-                        })
-                        .is_ok()
-                    });
-                    if !ok {
-                        let _ = keys.unregister_all();
-                    }
-                    app.state::<StateData>().global.store(ok, Ordering::Relaxed);
+                    app.state::<StateData>().global.store(true, Ordering::Relaxed);
                 }
                 Ok(())
             })

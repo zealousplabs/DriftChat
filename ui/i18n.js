@@ -444,3 +444,16 @@ const words = {
   "px"
  ]
 };
+Object.assign(words,{
+ 'Profile pictures':['Profile pictures','صور الحسابات','Fotos de perfil','Photos de profil'],
+ 'Increase opacity':['Increase opacity','زيادة عتامة الخلفية','Aumentar opacidad','Augmenter l’opacité'],
+ 'Decrease opacity':['Decrease opacity','تقليل عتامة الخلفية','Reducir opacidad','Réduire l’opacité'],
+ 'Reset shortcuts':['Reset shortcuts','استعادة الاختصارات','Restablecer','Réinitialiser'],
+ 'Press keys…':['Press keys…','اضغط المفاتيح…','Pulsa las teclas…','Appuyez…'],
+ 'Off':['Off','معطّل','Desactivado','Désactivé'],
+ 'Recording help':['Use Ctrl or Alt with a key, or F1–F24. Esc cancels. Delete clears.','استخدم Ctrl أو Alt مع مفتاح أو اختر F1–F24. للإلغاء Esc وللمسح Delete.','Usa Ctrl o Alt con una tecla, o F1–F24. Esc cancela y Supr borra.','Utilisez Ctrl ou Alt avec une touche, ou F1–F24. Échap annule et Suppr efface.'],
+ 'Already assigned':['Already assigned. Try another shortcut.','هذا الاختصار مستخدم. جرّب اختصارًا آخر.','Atajo en uso. Prueba otro.','Raccourci déjà utilisé. Essayez-en un autre.'],
+ 'Shortcut help':['Select a shortcut to change it.','اختر اختصارًا لتغييره.','Selecciona un atajo para cambiarlo.','Sélectionnez un raccourci pour le modifier.'],
+ 'Support':['Support on Ko-fi','ادعمنا على Ko-fi','Apoya en Ko-fi','Soutenir sur Ko-fi'],
+ 'Link error':['Could not open the browser.','تعذّر فتح المتصفح.','No se pudo abrir el navegador.','Impossible d’ouvrir le navigateur.']
+});
