@@ -32,7 +32,8 @@ mod desktop {
     }
 
     #[tauri::command]
-    fn session(app: AppHandle, state: State<StateData>, generation: u32, enabled: bool) {
+    fn session(window: tauri::WebviewWindow, app: AppHandle, state: State<StateData>, generation: u32, enabled: bool) {
+        if window.label() != "main" { return; }
         let mut current = state.current.lock().unwrap();
         if let Some(prev) = current.take() {
             prev.task.abort()
@@ -52,15 +53,16 @@ mod desktop {
         }
     }
     #[tauri::command]
-    fn subscribe(state: State<StateData>, guild: String, channel: String, extra: Vec<String>) {
+    fn subscribe(window: tauri::WebviewWindow, state: State<StateData>, guild: String, channel: String, extra: Vec<String>) {
+        if window.label() != "main" { return; }
         if let Some(s) = state.current.lock().unwrap().as_ref() {
             let _ = s.select.send((guild, channel, extra));
         }
     }
     #[tauri::command]
-    async fn global_keys(app: AppHandle, bindings: [String; 8]) -> [bool; 8] {
+    async fn global_keys(window: tauri::WebviewWindow, app: AppHandle, bindings: [String; 8]) -> [bool; 8] {
         let mut registered = [false; 8];
-        if !app.state::<StateData>().global.load(Ordering::Relaxed) {
+        if window.label() != "main" || !app.state::<StateData>().global.load(Ordering::Relaxed) {
             return registered;
         }
         let keys = app.global_shortcut();
@@ -80,7 +82,8 @@ mod desktop {
         registered
     }
     #[tauri::command]
-    fn open_link(destination: String) -> Result<(), String> {
+    fn open_link(window: tauri::WebviewWindow, destination: String) -> Result<(), String> {
+        if window.label() != "main" { return Err("panel only".into()); }
         let url = match destination.as_str() {
             "releases" => "https://github.com/zealousplabs/DriftChat/releases",
             "website" => "https://zealousp.com/",
@@ -109,7 +112,8 @@ mod desktop {
         Ok(())
     }
     #[tauri::command]
-    fn overlay(app: AppHandle, visible: bool, locked: bool, restore: bool) -> Result<(), String> {
+    fn overlay(window: tauri::WebviewWindow, app: AppHandle, visible: bool, locked: bool, restore: bool) -> Result<(), String> {
+        if window.label() != "main" { return Err("panel only".into()); }
         let w = app.get_webview_window("overlay").ok_or("overlay")?;
         let change = || -> tauri::Result<()> {
             if restore {

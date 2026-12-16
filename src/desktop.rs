@@ -33,25 +33,29 @@ pub fn tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 #[tauri::command]
-pub fn tray_labels(app: AppHandle, labels: [String;4]) -> bool {
+pub fn tray_labels(window: tauri::WebviewWindow, app: AppHandle, labels: [String;4]) -> bool {
+    if window.label() != "main" { return false; }
     let Some(items) = app.try_state::<Labels>() else {return false;};
     for (item,text) in items.0.iter().zip(labels) { let _ = item.set_text(text); }
     true
 }
 
 #[tauri::command]
-pub fn to_tray(app: AppHandle) -> Result<(),String> {
+pub fn to_tray(window: tauri::WebviewWindow, app: AppHandle) -> Result<(),String> {
+    if window.label() != "main" { return Err("panel only".into()); }
     if app.try_state::<Labels>().is_none() {return Err("tray".into());}
     app.get_webview_window("main").ok_or("window")?.hide().map_err(|e|e.to_string())
 }
 
 #[tauri::command]
-pub async fn startup(enabled: Option<bool>) -> Result<bool,String> {
+pub async fn startup(window: tauri::WebviewWindow, enabled: Option<bool>) -> Result<bool,String> {
+    if window.label() != "main" { return Err("panel only".into()); }
     tauri::async_runtime::spawn_blocking(move || features::startup(enabled)).await.map_err(|e|e.to_string())?
 }
 
 #[tauri::command]
-pub fn layout(app: AppHandle, preset: Option<u8>, screen: Option<usize>, saved: Option<(i32,i32,u32,u32)>) -> Result<Value,String> {
+pub fn layout(window: tauri::WebviewWindow, app: AppHandle, preset: Option<u8>, screen: Option<usize>, saved: Option<(i32,i32,u32,u32)>) -> Result<Value,String> {
+    if window.label() != "main" { return Err("panel only".into()); }
     let w = app.get_webview_window("overlay").ok_or("overlay")?;
     let apply = || -> tauri::Result<Value> {
         let main = app.get_webview_window("main").unwrap();
@@ -111,7 +115,8 @@ fn private_feed() -> Result<Value,String> {
 }
 
 #[tauri::command]
-pub async fn check_updates(private: bool) -> Result<Option<String>,String> {
+pub async fn check_updates(window: tauri::WebviewWindow, private: bool) -> Result<Option<String>,String> {
+    if window.label() != "main" { return Err("panel only".into()); }
     let rows: Value = if private {
         tokio::time::timeout(Duration::from_secs(15),tauri::async_runtime::spawn_blocking(private_feed))
             .await.map_err(|_|"failed")?.map_err(|_|"failed")??
@@ -132,13 +137,15 @@ pub fn documents(terms:bool) -> &'static str {
 }
 
 #[tauri::command]
-pub fn monitors(app:AppHandle) -> Result<Vec<String>,String> {
+pub fn monitors(window: tauri::WebviewWindow, app:AppHandle) -> Result<Vec<String>,String> {
+    if window.label() != "main" { return Err("panel only".into()); }
     let screens=app.get_webview_window("main").ok_or("window")?.available_monitors().map_err(|e|e.to_string())?;
     Ok(screens.iter().enumerate().map(|(i,m)|format!("{} · {} × {}",i+1,m.size().width,m.size().height)).collect())
 }
 
 #[tauri::command]
-pub fn cursor_near(app:AppHandle) -> bool {
+pub fn cursor_near(window: tauri::WebviewWindow, app:AppHandle) -> bool {
+    if window.label() != "main" { return false; }
     let Some(w)=app.get_webview_window("overlay") else {return false};
     let (Ok(p),Ok(a),Ok(b))=(w.cursor_position(),w.outer_position(),w.outer_size()) else {return false};
     let x=p.x-a.x as f64;
@@ -195,6 +202,7 @@ fn foreground() -> Option<String> {
 }
 
 #[tauri::command]
-pub async fn game_name() -> Option<String> {
+pub async fn game_name(window: tauri::WebviewWindow) -> Option<String> {
+    if window.label() != "main" { return None; }
     tauri::async_runtime::spawn_blocking(foreground).await.ok().flatten()
 }

@@ -1,17 +1,88 @@
 {
-  "productName":"DriftChat",
-  "version":"0.9.0",
-  "identifier":"app.zealousplabs.driftchat",
-  "build":{"frontendDist":"ui"},
-  "app":{
-    "withGlobalTauri":true,
-    "windows":[
-      {"label":"main","title":"DriftChat","width":860,"height":680,"minWidth":410,"minHeight":445,"center":true},
-      {"label":"overlay","title":"DriftChat Overlay","url":"overlay.html","visible":false,"focus":false,"alwaysOnTop":true,"decorations":false,"shadow":false,"transparent":true,"skipTaskbar":true,"width":400,"height":440,"minWidth":240,"minHeight":140}
-    ],
-    "security":{"csp":"default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'","capabilities":[
-      {"identifier":"local","windows":["main","overlay"],"permissions":["core:event:default","core:window:allow-start-dragging","core:window:allow-start-resize-dragging"]}
-    ]}
+  "productName": "DriftChat",
+  "version": "0.9.0",
+  "identifier": "app.zealousplabs.driftchat",
+  "build": {
+    "frontendDist": "ui"
   },
-  "bundle":{"active":false,"icon":["ui/logo.png","icons/icon.ico"]}
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "DriftChat",
+        "width": 860,
+        "height": 680,
+        "minWidth": 410,
+        "minHeight": 445,
+        "center": true
+      },
+      {
+        "label": "overlay",
+        "title": "DriftChat Overlay",
+        "url": "overlay.html",
+        "visible": false,
+        "focus": false,
+        "alwaysOnTop": true,
+        "decorations": false,
+        "shadow": false,
+        "transparent": true,
+        "skipTaskbar": true,
+        "width": 400,
+        "height": 440,
+        "minWidth": 240,
+        "minHeight": 140
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "capabilities": [
+        {
+          "identifier": "panel",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:event:allow-emit-to"
+          ]
+        },
+        {
+          "identifier": "display",
+          "windows": [
+            "overlay"
+          ],
+          "permissions": [
+            "core:event:allow-listen",
+            "core:event:allow-unlisten",
+            "core:event:allow-emit-to",
+            "core:window:allow-start-dragging",
+            "core:window:allow-start-resize-dragging"
+          ]
+        }
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "icon": [
+      "ui/logo.png",
+      "icons/icon.ico"
+    ],
+    "targets": [
+      "appimage",
+      "nsis"
+    ],
+    "publisher": "ZealousP Labs",
+    "category": "SocialNetworking",
+    "shortDescription": "A transparent desktop overlay for Discord chat",
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "installerHooks": "packaging/hooks.nsh"
+      }
+    }
+  }
 }

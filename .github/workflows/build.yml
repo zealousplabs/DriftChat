@@ -23,7 +23,8 @@ jobs:
         with:
           cache-on-failure: true
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb libfuse2t64 file patchelf
+      - run: node tests/ui.cjs
       - run: cargo test --locked --no-default-features
       - run: cargo build --locked --release
       - if: runner.os == 'Windows'
@@ -50,3 +51,65 @@ jobs:
         with:
           name: ${{ steps.package.outputs.name }}
           path: package/
+      - name: Build Windows setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          npx --yes @tauri-apps/cli@2.13.1 bundle --bundles nsis
+          if ($LASTEXITCODE) { throw "Installer build failed" }
+          mkdir setup
+          $file = "setup/${{ steps.package.outputs.name }}-Setup.exe"
+          Copy-Item target/release/bundle/nsis/*-setup.exe $file
+          $dest = "$env:RUNNER_TEMP\DriftChatTest"
+          $setup = Start-Process $file -ArgumentList "/S /D=$dest" -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Setup failed" }
+          $app = Start-Process "$dest\driftchat.exe" -PassThru
+          Start-Sleep 6
+          if ($app.HasExited) { throw "Installed app exited" }
+          Stop-Process -Id $app.Id
+          $app.WaitForExit()
+          $remove = Start-Process "$dest\uninstall.exe" -ArgumentList "/S" -PassThru -Wait
+          Start-Sleep 4
+          if ($remove.ExitCode -ne 0 -or (Test-Path "$dest\driftchat.exe")) { throw "Uninstall failed" }
+          (Get-FileHash $file).Hash.ToLower() + '  ' + (Split-Path $file -Leaf) | Set-Content -Encoding ascii setup/SHA256SUMS.txt
+      - name: Build Linux AppImage
+        if: runner.os == 'Linux'
+        env:
+          NO_STRIP: '1'
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          npx --yes @tauri-apps/cli@2.13.1 bundle --bundles appimage
+          mkdir setup
+          cp target/release/bundle/appimage/*.AppImage "setup/${{ steps.package.outputs.name }}.AppImage"
+          cd setup
+          chmod +x *.AppImage
+          sha256sum *.AppImage > SHA256SUMS.txt
+          status=0
+          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a timeout 18 ./*.AppImage --appimage-extract-and-run || status=$?
+          test "$status" = 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.package.outputs.name }}-${{ runner.os == 'Windows' && 'Setup' || 'AppImage' }}
+          path: setup/
+          if-no-files-found: error
+      - name: Record offline demo
+        if: always() && runner.os == 'Linux' && hashFiles('DriftChat') != ''
+        run: |
+          sudo apt-get install -y xdotool xcompmgr x11-xserver-utils ffmpeg imagemagick fonts-noto-core
+          xvfb-run -a -s "-screen 0 1440x900x24" bash packaging/record.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: demo-capture
+          path: capture/
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: taiki-e/install-action@cargo-audit
+      - run: cargo audit --json > audit.json
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-report
+          path: audit.json

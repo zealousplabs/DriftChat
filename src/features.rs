@@ -41,13 +41,29 @@ pub fn startup(enabled: Option<bool>) -> Result<bool,String> {
         .or_else(|| env::var_os("HOME").map(|h|PathBuf::from(h).join(".config")))
         .ok_or("config")?.join("autostart");
     let file = dir.join("app.zealousplabs.driftchat.desktop");
-    let binary = env::current_exe().map_err(|e|e.to_string())?;
+    // AppImage mounts have a new temporary path on each launch.
+    let current = env::current_exe().map_err(|e|e.to_string())?;
+    let binary = match (env::var_os("APPDIR"), env::var_os("APPIMAGE")) {
+        (Some(root),Some(image)) if current.starts_with(PathBuf::from(root.clone())) => {
+            let image = PathBuf::from(image);
+            if !image.is_absolute() || !image.is_file() { return Err("AppImage path".into()); }
+            image
+        }
+        _ => current,
+    };
     let entry = desktop_entry(binary.to_str().ok_or("path")?)?;
     match enabled {
         Some(true) => {
             fs::create_dir_all(&dir).map_err(|e|e.to_string())?;
             let temp = dir.join(format!(".driftchat-{}.tmp",std::process::id()));
-            fs::write(&temp,&entry).and_then(|_|fs::rename(temp,&file)).map_err(|e|e.to_string())?;
+            use std::io::Write;
+            use std::os::unix::fs::OpenOptionsExt;
+            let mut out = fs::OpenOptions::new().write(true).create_new(true).mode(0o600)
+                .open(&temp).map_err(|e|e.to_string())?;
+            if let Err(e) = out.write_all(entry.as_bytes()).and_then(|_|fs::rename(&temp,&file)) {
+                let _ = fs::remove_file(&temp);
+                return Err(e.to_string());
+            }
         }
         Some(false) if file.exists() => fs::remove_file(&file).map_err(|e|e.to_string())?,
         _ => {}
