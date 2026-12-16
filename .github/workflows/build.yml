@@ -1,5 +1,13 @@
 name: DriftChat desktop
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - 'SECURITY.md'
+      - 'packaging/record.sh'
+      - '.github/workflows/demo.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -92,16 +100,6 @@ jobs:
           name: ${{ steps.package.outputs.name }}-${{ runner.os == 'Windows' && 'Setup' || 'AppImage' }}
           path: setup/
           if-no-files-found: error
-      - name: Record offline demo
-        if: always() && runner.os == 'Linux' && hashFiles('DriftChat') != ''
-        run: |
-          sudo apt-get install -y xdotool xcompmgr x11-xserver-utils ffmpeg imagemagick fonts-noto-core
-          xvfb-run -a -s "-screen 0 1440x900x24" bash packaging/record.sh
-      - uses: actions/upload-artifact@v4
-        if: always() && runner.os == 'Linux'
-        with:
-          name: demo-capture
-          path: capture/
   audit:
     runs-on: ubuntu-24.04
     steps:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run on an isolated CI desktop. No Discord session, real accounts or user data.
-set -euo pipefail
+set -exuo pipefail
 : "${GITHUB_ACTIONS:?CI capture only}"
 mkdir -p capture
 export WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11
@@ -13,13 +13,16 @@ xsetroot -solid '#161821'
 app=$!
 trap 'kill "$app" 2>/dev/null || true' EXIT
 sleep 6
-win=$(xdotool search --onlyvisible --name '^DriftChat$' | head -1)
+xwininfo -root -tree
+import -window root capture/start.png
+win=$(xwininfo -root -tree | awk '/860x680|920x792|[Dd]rift[Cc]hat.*[5-9][0-9][0-9]x[4-9][0-9][0-9]/ && /0x/ && !/Root window/ && !found {print $1;found=1}')
+test -n "$win"
 xdotool windowsize "$win" 920 792 windowmove "$win" 38 54 windowfocus "$win"
 sleep 2
 eval "$(xdotool getwindowgeometry --shell "$win")"
 echo "Panel $WIDTH $HEIGHT at $X $Y"
 snap(){ import -window root "capture/$1.png"; }
-move(){ xdotool mousemove --sync --window "$win" "$1" "$2"; }
+move(){ xdotool mousemove --window "$win" "$1" "$2"; }
 click(){ move "$1" "$2"; sleep .35; xdotool click 1; }
 xdotool mousemove 1400 845
 snap home
