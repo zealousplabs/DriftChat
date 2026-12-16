@@ -7,7 +7,6 @@ on:
       - 'SECURITY.md'
       - 'packaging/record.sh'
       - '.github/workflows/demo.yml'
-      - '.github/workflows/beta-090.yml'
   workflow_dispatch:
 permissions:
   contents: read
