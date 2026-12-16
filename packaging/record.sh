@@ -3,7 +3,7 @@
 set -exuo pipefail
 : "${GITHUB_ACTIONS:?CI capture only}"
 mkdir -p capture
-export WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11
+export NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11
 export XDG_CONFIG_HOME="$RUNNER_TEMP/record/config" XDG_DATA_HOME="$RUNNER_TEMP/record/data"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
 xcompmgr -n &
@@ -12,7 +12,12 @@ xsetroot -solid '#161821'
 ./DriftChat &
 app=$!
 trap 'kill "$app" 2>/dev/null || true' EXIT
-sleep 6
+for attempt in $(seq 1 45); do
+  kill -0 "$app"
+  if xwininfo -root -tree | grep -q '860x680'; then break; fi
+  sleep 2
+done
+sleep 3
 xwininfo -root -tree
 import -window root capture/start.png
 win=$(xwininfo -root -tree | awk '/860x680|920x792|[Dd]rift[Cc]hat.*[5-9][0-9][0-9]x[4-9][0-9][0-9]/ && /0x/ && !/Root window/ && !found {print $1;found=1}')
