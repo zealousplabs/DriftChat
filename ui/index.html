@@ -1,12 +1,19 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DriftChat</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><canvas id="brand" width="256" height="256" aria-hidden="true"></canvas><b dir="ltr">DriftChat</b><span id="status" role="status"></span><button id="settings" data-t="Settings"></button></header>
+<header><canvas id="brand" width="256" height="256" aria-hidden="true"></canvas><b dir="ltr">DriftChat</b><span id="status" role="status"></span><button id="tray" hidden data-t="To tray"></button><button id="settings" data-t="Settings"></button></header>
 <div id="error" hidden></div>
+<div id="updateBanner" class="line" hidden><strong id="available"></strong><button class="plain" id="getUpdate" data-t="Releases"></button></div>
 <main id="home">
 <div class="column">
 <section><h2><i>◉</i> <span data-t="Discord desktop"></span></h2>
 <button class="primary" id="connect" data-t="Connect to Discord"></button>
-<select id="guild" disabled></select><select id="room" disabled></select></section>
+<select id="guild" disabled></select><div class="line"><select id="room" disabled></select><button id="star" disabled>☆</button></div>
+<div class="line" id="savedRooms" hidden><select id="favorites"></select><button id="unstar">×</button></div></section>
+<section id="profiles">
+<div class="line"><h2 data-t="Profiles"></h2><button id="newProfile" class="plain" data-t="Save as"></button></div>
+<div class="line" id="profileList" hidden><select id="profile"></select><button id="replaceProfile" data-t="Save"></button><button id="deleteProfile">×</button></div>
+<form class="line" id="newForm" hidden><input type="text" maxlength="36" id="profileName" required><button data-t="Save"></button><button type="button" id="cancelProfile">×</button></form>
+<small id="profileMsg" role="status" data-t="Profile hint"></small></section>
 <section class="fill"><h2><i>☷</i> <span data-t="Chat appearance"></span></h2>
 <div id="sliders"></div></section>
 </div>
@@ -14,6 +21,7 @@
 <section class="fill"><div class="line"><h2 data-t="Preview"></h2><button id="demo" class="plain" data-t="Try demo"></button></div><div class="scene"><div class="chat"></div></div></section>
 <section><div class="line"><h2 data-t="Overlay"></h2><button class="plain" id="reset" data-t="Reset position"></button></div>
 <label><span data-t="Click through"></span><input type="checkbox" id="locked" checked></label>
+<div class="line"><span data-t="Position"></span><div id="positions" dir="ltr"></div></div>
 <small data-t="Turn off to move or resize the overlay."></small><button class="primary" id="toggle" data-t="Show overlay"></button></section>
 </div></main>
 <main id="prefs" hidden>
@@ -22,6 +30,9 @@
 <label><span data-t="Language"></span><select id="language"><option>English</option><option>العربية</option><option>Español</option><option>Français</option></select></label>
 <label><span data-t="Dark mode"></span><input id="dark" type="checkbox"></label>
 <small data-t="Accent color"></small><div id="colors" class="line"></div></section>
+<section id="desktop"><h2 data-t="Desktop"></h2>
+<label><span data-t="Launch minimized at login"></span><input id="startup" type="checkbox" disabled></label>
+<small id="startError" hidden role="status" data-t="Startup failed"></small></section>
 <section id="connection"><h2 data-t="Connection"></h2></section>
 <section id="keys">
 <div class="line"><h2 data-t="Shortcuts"></h2><button class="plain" id="restoreKeys" data-t="Reset shortcuts"></button></div>
@@ -30,8 +41,14 @@
 <div class="column"><section id="style"><h2 data-t="Chat style"></h2>
 <label><span data-t="Font"></span><select id="font"><option>System</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Georgia</option><option>Monospace</option></select></label>
 <label><span data-t="Text color"></span><select id="color"><option data-t="White"></option><option data-t="Cream"></option><option data-t="Mint"></option></select></label>
+</section><section id="updates">
+<div class="line"><h2 data-t="Updates"></h2><small dir="ltr">DriftChat 0.6.0</small></div>
+<label><span data-t="Daily checks"></span><input type="checkbox" id="daily"></label>
+<label><span data-t="Use GitHub CLI"></span><input type="checkbox" id="privateFeed"></label>
+<small id="updateMsg" role="status"></small>
+<div class="line"><button id="check" data-t="Check now"></button><button id="releases" class="plain" data-t="Releases"></button></div>
 </section><div id="links">
 <button id="website" dir="ltr"><b aria-hidden="true">↗</b>ZealousP Labs</button>
 <button id="support"><b aria-hidden="true">♥</b><span data-t="Support"></span></button>
 </div><div class="scene"><div class="chat"></div></div></div>
-</main><script src="i18n.js"></script><script src="chat.js"></script><script src="app.js"></script></body></html>
+</main><script src="i18n.js"></script><script src="chat.js"></script><script src="features.js"></script><script src="app.js"></script></body></html>

@@ -3,6 +3,10 @@
     windows_subsystem = "windows"
 )]
 mod rpc;
+mod features;
+#[cfg(feature = "desktop")]
+#[path = "desktop.rs"]
+mod native;
 #[cfg(not(feature = "desktop"))]
 fn main() {}
 #[cfg(feature = "desktop")]
@@ -78,6 +82,7 @@ mod desktop {
     #[tauri::command]
     fn open_link(destination: String) -> Result<(), String> {
         let url = match destination.as_str() {
+            "releases" => "https://github.com/zealousplabs/DriftChat/releases",
             "website" => "https://zealousp.com/",
             "support" => "https://ko-fi.com/zealousplabs",
             _ => return Err("Unknown destination".into()),
@@ -135,7 +140,7 @@ mod desktop {
         win.set_position(PhysicalPosition::new(x, y)).ok()?;
         Some(())
     }
-    fn save_geometry(app: &AppHandle) -> Option<()> {
+    pub(crate) fn save_geometry(app: &AppHandle) -> Option<()> {
         let win = app.get_webview_window("overlay")?;
         let pos = win.outer_position().ok()?;
         let size = win.inner_size().ok()?;
@@ -156,9 +161,18 @@ mod desktop {
                 subscribe,
                 overlay,
                 global_keys,
-                open_link
+                open_link,
+                crate::native::tray_labels,
+                crate::native::to_tray,
+                crate::native::startup,
+                crate::native::layout,
+                crate::native::check_updates
             ])
             .setup(|app| {
+                let _ = crate::native::tray(app.handle());
+                if std::env::args_os().any(|a| a == "--minimized") {
+                    if let Some(w) = app.get_webview_window("main") { let _ = w.minimize(); }
+                }
                 if restore_geometry(app.handle()).is_none() {
                     let _ = reset(app.handle());
                 }

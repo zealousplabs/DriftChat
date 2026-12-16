@@ -23,7 +23,7 @@ function buttons(){
  $('demo').textContent=(demo?'■ ':'▷ ')+t(demo?'Stop demo':'Try demo');
  $('demo').disabled=active||!!retry;
  $('toggle').textContent=t(visible?'Hide overlay':'Show overlay');
- renderKeys();
+ renderKeys();renderFavorites();
 }
 function empty(el,items=[]){
  el.replaceChildren(new Option('', ''),...items.map(([id,name])=>new Option((el===room?'# ':'')+name,id)));
@@ -38,7 +38,7 @@ function hints(){
  }
 }
 function render(){
- drawLogo();
+ drawLogo();renderExtras();
  document.documentElement.lang=['en','ar','es','fr'][s.lang];
  document.documentElement.dir=s.lang===1?'rtl':'ltr';
  document.documentElement.classList.toggle('light',!s.dark);
@@ -123,7 +123,10 @@ function rpcEvent({payload:p}){
  case 'rooms':
    if(d.guild!==guild.value)return;
    empty(room,d.items);status(d.items.length?'Connected':'No channels found');
-   if(restore&&restore[0]===d.guild&&d.items.some(x=>x[0]===restore[1])){room.value=restore[1];chooseRoom()}
+   if(restore&&restore[0]===d.guild){
+     if(d.items.some(x=>x[0]===restore[1])){room.value=restore[1];chooseRoom()}
+     else status('Connected',t('Channel unavailable'));
+   }
    restore=null;break;
  case 'live':
    if(room.value===d.channel){attempts=0;status('Listening');remember()}break;
@@ -147,7 +150,7 @@ for(const [k,title] of Object.entries({auto:'Auto reconnect',remember:'Remember 
  $(['auto','remember'].includes(k)?'connection':'style').append(l);
 }
 for(const input of document.querySelectorAll('[type=checkbox]')){
- const k=input.id;input.checked=s[k];
+ const k=input.id;if(['startup','daily','privateFeed'].includes(k))continue;input.checked=s[k];
  input.onchange=()=>{
   s[k]=input.checked;
   if(k==='avatars')$('initials').disabled=s.avatars;
@@ -174,7 +177,7 @@ $('toggle').onclick=()=>display(!visible);
 $('connect').onclick=()=>active||retry?end():begin();
 guild.onchange=()=>{restore=null;keepHidden=false;chooseGuild()};
 room.onchange=()=>{keepHidden=false;chooseRoom()};
-for(const destination of ['website','support']){
+for(const destination of ['website','support','releases']){
  $(destination).onclick=()=>invoke('open_link',{destination}).catch(()=>{
    $('error').hidden=false;$('error').textContent=t('Link error');
  });
@@ -253,6 +256,7 @@ document.onkeydown=e=>{
  if(index>=0){e.preventDefault();if(!registered[index])shortcut(index)}
 };
 async function init(){
+ initExtras();
  empty(guild);empty(room);
  await listen('ready',()=>control({settings:s}));
  await listen('hotkey',e=>{if(recording<0&&!updating)shortcut(e.payload)});

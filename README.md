@@ -16,6 +16,15 @@ Choose the latest successful **Rust desktop** run and download the artifact for 
 
 Select **Try demo** to test the overlay without Discord. For live chat, sign in to Discord desktop on the same computer, choose **Connect to Discord**, review the consent prompt, then pick a server and a text or announcement channel. The Discord web client alone does not provide local IPC.
 
+## New in 0.6.0
+
+- **Tray** — Select Minimize to tray, then open the tray menu to restore DriftChat, toggle the overlay, toggle click-through or quit. Closing the control panel still quits. Linux requires a desktop with an AppIndicator tray host.
+- **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
+- **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
+- **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.
+- **Position** — The nine arrows and center button place the overlay on the control panel’s monitor. Reset position restores the default size and top-right placement.
+- **Updates** — Check now or opt into daily checks while DriftChat is running. For this private repository, enable Use GitHub CLI and sign in with a GitHub account with repository access. DriftChat uses the standard GitHub CLI installation (Program Files on Windows, /usr/bin or /usr/local/bin on Linux). With that option off, checks use the public GitHub Releases API. A banner links to newer published versions, including betas. Checks do not install files or send chat data. GitHub Actions builds do not count as releases.
+
 ## Make it yours
 
 Switch off **Click through** to drag the top bar or resize from the bottom right. Turn it back on to pass clicks through. Choose a background of zero for text alone. Fade after at zero keeps messages on screen until they scroll out. Settings includes English, العربية, Español and Français, light and dark modes, five accents, font options, colored names, initials, outlines, shadows and motion. Chat preview uses examples. Minimize the control panel while watching. Closing it quits both windows.
@@ -47,6 +56,7 @@ Automatic reconnect retries a lost desktop connection up to five times. Discord 
 Use stable Rust. Install the [Tauri 2 prerequisites](https://v2.tauri.app/start/prerequisites/) for the target OS. From this directory run:
 
 ```sh
+node tests/ui.cjs
 cargo test --locked --no-default-features
 cargo build --locked --release
 ```

@@ -60,3 +60,20 @@ output{color:var(--ink);font-weight:600}
 #links{display:flex;gap:10px;flex-wrap:wrap}
 #links button{flex:1;white-space:nowrap}
 #links b{color:var(--ink);margin-inline-end:6px}
+#profile,#room,#favorites,#profileName{flex:1;min-width:0}
+#profileName{background:var(--control);color:var(--text);padding:10px;border:1px solid var(--edge);border-radius:9px;font:inherit}
+#star{font-size:22px;padding:4px 10px;color:var(--ink)}
+#profiles,#desktop,#updates{gap:10px}
+#positions{display:grid;grid-template-columns:repeat(3,37px);gap:4px}
+#positions button{font-size:16px;padding:1px 0;border-radius:6px}
+#positions button:hover,#star[aria-pressed=true]{background:var(--accent);color:#141414}
+#updateBanner{background:var(--card);border-radius:10px;border-inline-start:4px solid var(--ink);padding:9px 14px;margin-bottom:12px}
+#profileMsg,#updateMsg{overflow-wrap:anywhere}
+#deleteProfile,#unstar,#cancelProfile{padding:8px 11px}
+#home section{gap:10px;padding:15px}
+#home .scene{min-height:158px}
+#home #sliders{gap:10px}
+#home input[type=range]{margin-top:5px}
+#home .column{gap:12px}
+header{flex-wrap:wrap}
+@media(max-width:745px){#tray{margin-inline-start:auto}#tray:not([hidden])+#settings{margin-inline-start:0}}
