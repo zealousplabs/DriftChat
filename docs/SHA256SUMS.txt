@@ -1,0 +1,2 @@
+b9302207ea9144cab2e866dee0b0e86db91640563e1a62de3b317e3af98b8f78  DriftChat-0.9.0-Windows-x64-Setup.exe
+caac57f839705d73c6361d78483e73ca65786040d967a394d8e2ef6c4b668b79  DriftChat-0.9.0-Linux-x64.AppImage
