@@ -16,7 +16,11 @@ sleep 1
 xcompmgr -n &
 sleep .5
 hsetroot -add '#101014' -add '#25222e' -add '#402520' -gradient 135
-./DriftChat &
+if [[ -n "${DC_APPIMAGE:-}" ]]; then
+  "$DC_APPIMAGE" --appimage-extract-and-run &
+else
+  ./DriftChat &
+fi
 app=$!
 trap 'kill "$app" 2>/dev/null || true' EXIT
 for attempt in $(seq 1 45); do
@@ -46,7 +50,7 @@ sleep 5
 xwininfo -root -tree
 xdotool mousemove 1410 835
 snap live
-xdotool search --onlyvisible --name "DriftChat Overlay"
+xdotool search --onlyvisible --name 'DriftChat Overlay'
 sleep 1
 click 842 41
 sleep 1

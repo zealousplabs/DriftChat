@@ -119,11 +119,11 @@ mod desktop {
             if restore {
                 reset(&app)?
             }
-            w.set_ignore_cursor_events(locked)?;
             if visible {
                 if !w.is_visible()? {
                     w.show()?
                 }
+                w.set_ignore_cursor_events(locked)?;
             } else {
                 w.hide()?
             }
@@ -181,10 +181,15 @@ mod desktop {
                 if std::env::args_os().any(|a| a == "--minimized") {
                     if let Some(w) = app.get_webview_window("main") { let _ = w.minimize(); }
                 }
+                // Hidden GTK windows have no GDK surface until realized. Window
+                // operations like click-through require it even before first show.
+                let overlay = app.get_webview_window("overlay").unwrap();
+                #[cfg(target_os = "linux")]
+                gtk::prelude::WidgetExt::realize(&overlay.gtk_window()?);
                 if restore_geometry(app.handle()).is_none() {
                     let _ = reset(app.handle());
                 }
-                let overlay = app.get_webview_window("overlay").unwrap();
+                #[cfg(not(target_os = "linux"))]
                 let _ = overlay.set_ignore_cursor_events(true);
                 let _ = overlay.set_focusable(false);
                 if app

@@ -31,7 +31,7 @@ jobs:
         with:
           cache-on-failure: true
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb libfuse2t64 file patchelf
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev xvfb libfuse2t64 file patchelf openbox hsetroot xdotool xcompmgr x11-utils x11-xserver-utils ffmpeg imagemagick fonts-noto-core
       - run: node tests/ui.cjs
       - run: cargo test --locked --no-default-features
       - run: cargo build --locked --release
@@ -52,9 +52,14 @@ jobs:
           mkdir package
           cp target/release/driftchat DriftChat
           tar czf "package/${{ steps.package.outputs.name }}.tar.gz" DriftChat PRIVACY.md TERMS.md -C packaging README.txt
-          status=0
-          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a timeout 7 ./DriftChat || status=$?
-          test "$status" = 124
+          sed -n '451,466p' ~/.cargo/registry/src/*/tao-*/src/platform_impl/linux/event_loop.rs || true
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash packaging/record.sh
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: demo-capture
+          path: capture/
+          if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.name }}
@@ -92,9 +97,9 @@ jobs:
           cd setup
           chmod +x *.AppImage
           sha256sum *.AppImage > SHA256SUMS.txt
-          status=0
-          WEBKIT_DISABLE_COMPOSITING_MODE=1 xvfb-run -a timeout 18 ./*.AppImage --appimage-extract-and-run || status=$?
-          test "$status" = 124
+          export DC_APPIMAGE="$(realpath ./*.AppImage)"
+          cd ..
+          xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash packaging/record.sh
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.package.outputs.name }}-${{ runner.os == 'Windows' && 'Setup' || 'AppImage' }}

@@ -6,9 +6,6 @@ on:
         description: Main branch desktop build run ID
         required: true
         type: string
-  push:
-    branches: [main]
-    paths: ['packaging/record.sh', '.github/workflows/demo.yml']
 permissions:
   actions: read
   contents: read
