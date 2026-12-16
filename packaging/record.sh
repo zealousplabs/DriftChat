@@ -42,7 +42,7 @@ move(){ xdotool mousemove --window "$win" "$1" "$2"; }
 click(){ move "$1" "$2"; sleep .35; xdotool click 1; }
 xdotool mousemove 1400 845
 snap home
-ffmpeg -nostdin -loglevel error -f x11grab -draw_mouse 1 -framerate 24 -video_size 1440x900 -i "$DISPLAY" -c:v libx264 -threads 2 -preset ultrafast -crf 14 -pix_fmt yuv420p capture/demo.mp4 &
+ffmpeg -y -nostdin -loglevel error -f x11grab -draw_mouse 1 -framerate 24 -video_size 1440x900 -i "$DISPLAY" -c:v libx264 -threads 2 -preset ultrafast -crf 14 -pix_fmt yuv420p capture/demo.mp4 &
 rec=$!
 sleep 1
 click 850 114

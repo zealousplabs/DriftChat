@@ -52,7 +52,6 @@ jobs:
           mkdir package
           cp target/release/driftchat DriftChat
           tar czf "package/${{ steps.package.outputs.name }}.tar.gz" DriftChat PRIVACY.md TERMS.md -C packaging README.txt
-          sed -n '451,466p' ~/.cargo/registry/src/*/tao-*/src/platform_impl/linux/event_loop.rs || true
           xvfb-run -a -s "-screen 0 1440x900x24" dbus-run-session -- bash packaging/record.sh
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'Linux'
