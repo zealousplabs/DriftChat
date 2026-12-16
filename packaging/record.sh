@@ -6,9 +6,16 @@ mkdir -p capture
 export NO_AT_BRIDGE=1 LIBGL_ALWAYS_SOFTWARE=1 WEBKIT_DISABLE_COMPOSITING_MODE=1 GDK_BACKEND=x11
 export XDG_CONFIG_HOME="$RUNNER_TEMP/record/config" XDG_DATA_HOME="$RUNNER_TEMP/record/data"
 mkdir -p "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+cat >"$RUNNER_TEMP/wm.xml" <<'XML'
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+<applications><application class="*"><decor>no</decor></application></applications>
+</openbox_config>
+XML
+openbox --config-file "$RUNNER_TEMP/wm.xml" &
+sleep 1
 xcompmgr -n &
 sleep .5
-xsetroot -solid '#161821'
+hsetroot -add '#101014' -add '#25222e' -add '#402520' -gradient 135
 ./DriftChat &
 app=$!
 trap 'kill "$app" 2>/dev/null || true' EXIT
@@ -20,7 +27,7 @@ done
 sleep 3
 xwininfo -root -tree
 import -window root capture/start.png
-win=$(xwininfo -root -tree | awk '/860x680|920x792|[Dd]rift[Cc]hat.*[5-9][0-9][0-9]x[4-9][0-9][0-9]/ && /0x/ && !/Root window/ && !found {print $1;found=1}')
+win=$(xwininfo -root -tree | grep -i driftchat | awk '/860x680|920x792|[Dd]rift[Cc]hat.*[5-9][0-9][0-9]x[4-9][0-9][0-9]/ && /0x/ && !/Root window/ && !found {print $1;found=1}')
 test -n "$win"
 xdotool windowsize "$win" 920 792 windowmove "$win" 38 54 windowfocus "$win"
 sleep 2
@@ -36,8 +43,10 @@ rec=$!
 sleep 1
 click 850 114
 sleep 5
+xwininfo -root -tree
 xdotool mousemove 1410 835
 snap live
+xdotool search --onlyvisible --name "DriftChat Overlay"
 sleep 1
 click 842 41
 sleep 1
