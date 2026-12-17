@@ -1,0 +1,57 @@
+name: Embed the DriftChat demo
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/inline-demo.yml]
+permissions:
+  contents: write
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Convert the desktop recording and update the guide
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          test "$(git hash-object docs/media/DriftChat-demo.mp4)" = 299d6df487412dd8c3538cb7fc5c06bc60fff359
+          ffmpeg -v error -i docs/media/DriftChat-demo.mp4 -filter_complex "fps=10,scale=1040:-2:flags=lanczos,split[a][b];[a]palettegen=max_colors=224:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" -loop 0 docs/media/DriftChat-demo.gif
+          python3 - <<'PY'
+          from pathlib import Path
+          from subprocess import check_output
+          gif=Path('docs/media/DriftChat-demo.gif')
+          assert gif.stat().st_size < 5_000_000 and b'NETSCAPE2.0' in gif.read_bytes()
+          frames=int(check_output(['ffprobe','-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',gif]))
+          print(frames, 'frames', gif.stat().st_size, 'bytes')
+          assert 190 <= frames <= 192
+          p=Path('README.md')
+          text=p.read_text().replace('[Watch the demo](https://github.com/zealousplabs/DriftChat/raw/refs/heads/main/docs/media/DriftChat-demo.mp4)','[Watch the demo](#demo)')
+          text=text[:text.index('[![DriftChat showing')] + """## Demo
+
+          ![DriftChat displaying sample messages over the desktop, opening chat settings and hiding the overlay with Ctrl + Alt + H](docs/media/DriftChat-demo.gif)
+
+          Recorded in offline demo mode on Linux. [View a still screenshot](docs/media/overlay.jpg).
+
+          """ + text[text.index('## Download'):]
+          assert '.mp4' not in text
+          p.write_text(text)
+          PY
+          git rm docs/media/DriftChat-demo.mp4
+          git add README.md docs/media/DriftChat-demo.gif
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Show the desktop walkthrough inline as a looping GIF"
+          git push origin HEAD:main
+      - name: Embed the same animation in the existing beta release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view v0.9.0 --json body --jq .body > /tmp/notes.md
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('/tmp/notes.md')
+          s=p.read_text()
+          link='[Demo video](https://github.com/zealousplabs/DriftChat/raw/v0.9.0/docs/media/DriftChat-demo.mp4) · '
+          assert link in s
+          p.write_text(s.replace(link,'![DriftChat offline overlay demo](https://raw.githubusercontent.com/zealousplabs/DriftChat/main/docs/media/DriftChat-demo.gif)\n\n'))
+          PY
+          gh release edit v0.9.0 --notes-file /tmp/notes.md
+          gh release view v0.9.0 --json body,isPrerelease,assets --jq '.isPrerelease and (.body|contains("DriftChat-demo.gif")) and (.assets|length==3)' | grep -x true
