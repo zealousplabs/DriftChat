@@ -6,13 +6,15 @@
 
 **0.9.0 · Prerelease · Windows and Linux x64**
 
-[Download](#download) · [Watch the demo](https://github.com/zealousplabs/DriftChat/raw/refs/heads/main/docs/media/DriftChat-demo.mp4) · [User guide](docs/USAGE.md) · [Release notes](CHANGELOG.md) · [Privacy](https://zealousp.com/driftchat-privacy.html)
+[Download](#download) · [Watch the demo](#demo) · [User guide](docs/USAGE.md) · [Release notes](CHANGELOG.md) · [Privacy](https://zealousp.com/driftchat-privacy.html)
 
 > **Beta access** — Choose **Try demo** to explore offline. Live chat requires Discord desktop and an accepted tester invitation. [Request beta access](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta).
 
-[![DriftChat showing the control panel and transparent overlay with sample messages](docs/media/overlay.jpg)](docs/media/DriftChat-demo.mp4)
+## Demo
 
-[Watch the 19-second walkthrough (MP4)](https://github.com/zealousplabs/DriftChat/raw/refs/heads/main/docs/media/DriftChat-demo.mp4) · Recorded on Linux using sample messages. See chat arrive, explore settings and hide the overlay.
+![DriftChat displaying sample messages over the desktop, opening chat settings and hiding the overlay with Ctrl + Alt + H](docs/media/DriftChat-demo.gif)
+
+Recorded in offline demo mode on Linux. [View a still screenshot](docs/media/overlay.jpg).
 
 ## Download
 
