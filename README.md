@@ -1,92 +1,104 @@
-![DriftChat by ZealousP Labs](banner.jpg)
+<p align="center"><img src="banner.jpg" alt="DriftChat · ZealousP Labs" width="100%"></p>
 
-# DriftChat
+<p align="center"><strong>English</strong> &nbsp; · &nbsp; <a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="README.es.md">Español</a> &nbsp; · &nbsp; <a href="README.fr.md">Français</a></p>
 
-**Follow Discord chat over games and videos.** Pin up to four channels in one transparent window. Keep the mouse focused on your game, or unlock the overlay to move and resize it.
+<h1 align="center">Keep Discord chat in view while you play or watch.</h1>
+<p align="center">Follow up to four channels in a transparent overlay. Clicks pass through to your game or video.</p>
 
-**0.9.0 · Prerelease · Windows and Linux x64**
+<p align="center">
+  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0"><strong>v0.9.0 · Beta</strong></a> &nbsp; · &nbsp;
+  <a href="#demo">Demo</a> &nbsp; · &nbsp;
+  <a href="#start">Get started</a> &nbsp; · &nbsp;
+  <a href="#faq">Help</a> &nbsp; · &nbsp;
+  <a href="docs/USAGE.md">User guide</a>
+</p>
 
-[Download](#download) · [Watch the demo](#demo) · [User guide](docs/USAGE.md) · [Release notes](CHANGELOG.md) · [Privacy](https://zealousp.com/driftchat-privacy.html)
+> [!IMPORTANT]
+> **Beta access** — Anyone can try the offline demo. Live chat requires Discord desktop and an accepted tester invitation. [Request an invite](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta)
 
-> **Beta access** — Choose **Try demo** to explore offline. Live chat requires Discord desktop and an accepted tester invitation. [Request beta access](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta).
+<p align="center">
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Download · Windows x64 (.exe)"></a>
+  &nbsp;
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Download · Linux x64 (.AppImage)"></a>
+</p>
+
+<p align="center">Both downloads are unsigned. <a href="docs/USAGE.md#installation-and-display-troubleshooting">Verify your download</a> · <a href="CHANGELOG.md">Release notes</a></p>
+
+<a name="demo"></a>
 
 ## Demo
 
-![DriftChat displaying sample messages over the desktop, opening chat settings and hiding the overlay with Ctrl + Alt + H](docs/media/DriftChat-demo.gif)
+![Sample messages on Linux. Watch chat arrive, explore settings and clear the overlay.](docs/media/DriftChat-demo.gif)
 
-Recorded in offline demo mode on Linux. [View a still screenshot](docs/media/overlay.jpg).
+Sample messages on Linux. Watch chat arrive, explore settings and clear the overlay. [Still screenshot](docs/media/overlay.jpg)
 
-## Download
+<a name="start"></a>
 
-Download your package directly from [GitHub Releases](https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0). Both builds are unsigned. Compare the file with the [published SHA-256 checksums](docs/SHA256SUMS.txt) before running it.
+## Get started
 
-| Package | Getting started |
+1. Windows requires WebView2. Run the installer. On Linux, save the AppImage in a permanent folder, allow execution in Properties → Permissions and open it.
+2. Choose **Try demo** to preview the overlay without Discord. For live chat, sign in to Discord desktop with your invited account, select **Connect to Discord**, then choose a server and a text channel.
+3. Turn off **Click through** to move and resize the overlay. Turn it back on and minimize to the tray. Closing the panel quits DriftChat.
+
+## Make it yours
+
+| Chat tools | Gaming profiles |
 | --- | --- |
-| [Windows installer](https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe) | Run **DriftChat-0.9.0-Windows-x64-Setup.exe**. Installs for your Windows account. Requires Microsoft Edge WebView2. |
-| [Linux AppImage](https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage) | Move the AppImage to a permanent folder. In Properties → Permissions, allow execution, then open the file. |
+| [![Chat tools](docs/media/tools.png)](docs/media/tools.png) | [![Gaming profiles](docs/media/gaming.png)](docs/media/gaming.png) |
+| Filter bots and keywords, highlight mentions and adjust text size, spacing and opacity. | Save a layout for each game, switch profiles or assign a shortcut to your Stream Deck. |
 
-<details>
-<summary>Verify the download</summary>
+**Mix channels.** Select ＋ to pin up to three channels alongside your current one. The star saves a favorite without subscribing.
 
-Run the command for your platform in your download folder and compare the result to the [checksum list](docs/SHA256SUMS.txt). If the hash differs, discard the download.
-
-**Windows PowerShell**
-
-```powershell
-Get-FileHash .\DriftChat-0.9.0-Windows-x64-Setup.exe -Algorithm SHA256
-```
-
-**Linux**
-
-```sh
-sha256sum DriftChat-0.9.0-Linux-x64.AppImage
-```
-
-</details>
-
-Prefer the terminal on Linux?
-
-```sh
-chmod +x DriftChat-0.9.0-Linux-x64.AppImage
-./DriftChat-0.9.0-Linux-x64.AppImage
-```
-
-Built on Ubuntu 24.04. If FUSE is unavailable, add `--appimage-extract-and-run`. Wayland can restrict placement, shortcuts and mouse pass-through. Try an X11 session or launch with `GDK_BACKEND=x11` on XWayland. Use borderless mode if a fullscreen game covers the overlay.
-
-[Portable builds and test results](https://github.com/zealousplabs/DriftChat/actions/runs/49852209693) · [Latest desktop builds](https://github.com/zealousplabs/DriftChat/actions/workflows/build.yml). GitHub Actions downloads expire.
-
-## Connect in three steps
-
-1. Open Discord desktop and sign in with your invited account.
-2. Select **Connect to Discord** and review the requested permissions. Choose a server and text channel.
-3. Turn off **Click through** to position the overlay. Turn it back on, then minimize the panel to the tray. Closing the panel quits DriftChat.
-
-If Discord returns `invalid_scope`, check that the signed-in account accepted the tester invitation.
-
-## Set up your overlay
-
-| Chat tools | Gaming and shortcuts |
-| --- | --- |
-| [![Chat filters, custom colors and message spacing](docs/media/tools.png)](docs/media/tools.png) | [![Game profiles and Stream Deck controls](docs/media/gaming.png)](docs/media/gaming.png) |
-| Filter bots and keywords, highlight mentions and tune text size, spacing and opacity. | Save layouts, switch profiles by game and bind controls to a keyboard or Stream Deck. |
-
-Choose light or dark mode and a custom accent. The interface supports **English · العربية · Español · Français**.
+**Choose your look.** Switch between light and dark mode, choose an accent and set the background to zero for floating text.
 
 | Default shortcut | Action |
 | --- | --- |
-| Ctrl + Alt + O | Show or hide the overlay |
-| Ctrl + Alt + L | Toggle click-through |
-| Ctrl + Alt + H | Hide and clear the overlay |
-| Ctrl + Alt + P | Pause or resume incoming messages |
+| <kbd>Ctrl + Alt + O</kbd> | Show or hide the overlay |
+| <kbd>Ctrl + Alt + L</kbd> | Toggle click-through |
+| <kbd>Ctrl + Alt + H</kbd> | Hide and clear the overlay |
+| <kbd>Ctrl + Alt + P</kbd> | Pause or resume incoming messages |
 
-[All shortcuts, profiles and desktop settings →](docs/USAGE.md)
+<a name="faq"></a>
 
-## Privacy and security
+## Common questions
 
-DriftChat processes chat locally and sends no messages or usage analytics to ZealousP Labs. Discord handles authorization and requested media. Optional update checks contact GitHub. Saved preferences and favorites stay on the device. A screen capture may include the overlay.
+<details>
+<summary><strong>Do I need to add a bot to my server?</strong></summary>
 
-[Privacy policy](https://zealousp.com/driftchat-privacy.html) · [Terms of service](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue](SECURITY.md) · [Build from source](docs/BUILD.md)
+No. DriftChat connects to Discord desktop on your computer. The web client alone cannot provide this connection.
+
+</details>
+
+<details>
+<summary><strong>Why does Discord say invalid_scope?</strong></summary>
+
+Check that the account signed in to Discord desktop has accepted the tester invitation. Downloading the app alone does not enable live access.
+
+</details>
+
+<details>
+<summary><strong>Why is the overlay missing over my game?</strong></summary>
+
+Try borderless or windowed mode. On Linux, Wayland can limit placement and global shortcuts. Try X11 or XWayland.
+
+</details>
+
+<details>
+<summary><strong>Can viewers see my messages?</strong></summary>
+
+A screen capture can include the overlay. Check your stream preview first. Ctrl + Alt + H hides and clears the overlay, but the control panel stays visible.
+
+</details>
+
+## Privacy
+
+DriftChat processes messages locally. It sends no chat or usage analytics to ZealousP Labs. Discord handles authorization and requested media. Optional update checks contact GitHub. Preferences and favorites stay on your device.
+
+[Privacy policy](https://zealousp.com/driftchat-privacy.html) · [Terms](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue privately](SECURITY.md)
 
 ---
 
-[ZealousP Labs](https://zealousp.com/) · [Support](mailto:zealousplabs@gmail.com) · [Ko-fi](https://ko-fi.com/zealousplabs)
+[Report a bug](https://github.com/zealousplabs/DriftChat/issues/new?template=bug.yml) · [Suggest a feature](https://github.com/zealousplabs/DriftChat/issues/new?template=feature.yml) · [Contribute](CONTRIBUTING.md) · [Build from source](docs/BUILD.md)
+
+<p align="center"><a href="https://zealousp.com/#driftchat">ZealousP Labs</a> &nbsp; · &nbsp; <a href="mailto:zealousplabs@gmail.com">Support</a> &nbsp; · &nbsp; <a href="https://ko-fi.com/zealousplabs">Ko-fi</a></p>
+<p align="center"><sub>Independent project by ZealousP Labs. No affiliation with or endorsement by Discord.</sub></p>

@@ -8,6 +8,35 @@
 
 Discord may omit reply, color or attachment fields. The app skips missing details. Wayland can restrict foreground detection, cursor position, global keys and window positioning.
 
+## Installation and display troubleshooting
+
+Download the [Windows installer or Linux AppImage](https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0) from the release assets. Both packages are unsigned. Avoid unofficial mirrors. Compare the hash with the [v0.9.0 checksums](SHA256SUMS.txt) before you run the file. If it differs, discard the file.
+
+**Windows x64** requires WebView2. Open PowerShell in your download folder.
+
+```powershell
+Get-FileHash .\DriftChat-0.9.0-Windows-x64-Setup.exe -Algorithm SHA256
+```
+
+Once verified, run the installer for your Windows account.
+
+**Linux x64** was built on Ubuntu 24.04. Move the file to a stable location before enabling startup at login. In that folder, check the hash first.
+
+```sh
+sha256sum DriftChat-0.9.0-Linux-x64.AppImage
+```
+
+Then enable execution and launch it.
+
+```sh
+chmod +x DriftChat-0.9.0-Linux-x64.AppImage
+./DriftChat-0.9.0-Linux-x64.AppImage
+```
+
+If FUSE is unavailable, run the AppImage with `--appimage-extract-and-run`. If Wayland restricts placement or shortcuts, try `GDK_BACKEND=x11 ./DriftChat-0.9.0-Linux-x64.AppImage` with XWayland or use a composited X11 session. An exclusive fullscreen game can cover the overlay. Try borderless or windowed mode.
+
+For portable archives and test logs, see the [v0.9.0 build](https://github.com/zealousplabs/DriftChat/actions/runs/49852209693). Actions artifacts expire. Prefer the release assets for installation.
+
 ## Desktop controls
 
 - **Tray** — Select Minimize to tray, then open the tray menu to restore DriftChat, toggle the overlay, toggle click-through or quit. Closing the control panel still quits. Linux requires a desktop with an AppIndicator tray host.
@@ -15,7 +44,7 @@ Discord may omit reply, color or attachment fields. The app skips missing detail
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.
 - **Position** — The nine arrows and center button place the overlay on the selected monitor. Reset position restores the default size and top-right placement.
-- **Updates** — Check now or opt into daily checks while DriftChat is running. For this private repository, enable Use GitHub CLI and sign in with a GitHub account with repository access. DriftChat uses the standard GitHub CLI installation (Program Files on Windows, /usr/bin or /usr/local/bin on Linux). With that option off, checks use the public GitHub Releases API. A banner links to newer published versions, including betas. Checks do not install files or send chat data. GitHub Actions builds do not count as releases.
+- **Updates** — Check now or opt into daily checks while DriftChat is running. For this public repository, leave **Use GitHub CLI** off. No GitHub sign-in is required for public update checks. DriftChat uses the standard GitHub CLI installation (Program Files on Windows, /usr/bin or /usr/local/bin on Linux). With that option off, checks use the public GitHub Releases API. A banner links to newer published versions, including betas. Checks do not install files or send chat data. GitHub Actions builds do not count as releases.
 
 ## Make it yours
 

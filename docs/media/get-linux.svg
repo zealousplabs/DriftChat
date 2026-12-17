@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="68" viewBox="0 0 252 68" role="img" aria-label="Linux x64 AppImage">
+  <rect x="1" y="1" width="250" height="66" rx="13" fill="#151518" stroke="#ff782e" stroke-width="2"/>
+  <rect x="13" y="13" width="42" height="42" rx="10" fill="#ff782e"/>
+  <path d="M34 22v15m-7-6 7 7 7-7m-18 8v5h22v-5" fill="none" stroke="#141416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="DejaVu Sans,Arial,sans-serif" font-weight="700">
+    <text x="69" y="31" font-size="20" fill="#fff">Linux</text>
+    <text x="70" y="51" font-size="13" fill="#ff9d65">x64 · AppImage</text>
+  </g>
+  <path d="m224 28 6 6-6 6" fill="none" stroke="#ff9d65" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
