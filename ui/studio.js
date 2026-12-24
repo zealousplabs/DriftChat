@@ -1,6 +1,6 @@
 'use strict';
 const studioDefaults={clock:0,emoji:true,highlight:true,replies:true,group:true,collapse:true,noBots:false,
- media:false,linkGIFs:false,autoWidth:false,closeTray:true,role:false,users:'',keywords:'',alpha:100,avatarScale:100,gap:5,thumb:92,speed:170,
+ media:false,discordGIFs:true,externalGIFs:false,autoWidth:false,closeTray:true,role:false,users:'',keywords:'',alpha:100,avatarScale:100,gap:5,thumb:92,speed:170,
  family:'',custom:'',bubbles:false,eco:false,near:false,detect:false};
 const themeKeys=['alpha','avatarScale','gap','thumb','speed','family','custom','bubbles','clock','role'];
 const limits={alpha:[15,100],avatarScale:[70,160],gap:[0,24],thumb:[48,240],speed:[50,600],size:[12,42],opacity:[0,100],life:[0,90],tint:[0,4],clock:[0,2],color:[0,2],font:[0,5]};
@@ -33,13 +33,13 @@ function renderPins(){
 function createStudioControls(){
  for(const [id,key,area] of [
  ['emoji','Custom emoji','reading'],['replies','Reply previews','reading'],['highlight','Highlight mentions','reading'],
- ['role','Role colors','reading'],['group','Group messages','reading'],['media','Media previews','reading'],['linkGIFs','Link GIFs','reading'],
+ ['role','Role colors','reading'],['group','Group messages','reading'],['media','Media previews','reading'],['discordGIFs','Discord GIFs','reading'],['externalGIFs','Link GIFs','reading'],
  ['collapse','Collapse repeats','filtering'],['noBots','Hide bots','filtering'],['bubbles','Bubbles','customize'],
  ['eco','Performance mode','play'],['near','Proximity','play']]){
   const label=document.createElement('label');
   label.innerHTML='<span data-t="'+key+'"></span><input type="checkbox" id="'+id+'">';
   $(area).append(label);
-  if(id==='linkGIFs'){const hint=document.createElement('small');hint.dataset.t='Link warning';$(area).append(hint)}
+  if(id==='externalGIFs'){const hint=document.createElement('small');hint.dataset.t='Link warning';$(area).append(hint)}
  }
  for(const [id,key] of Object.entries({alpha:'Text opacity',avatarScale:'Avatar size',gap:'Spacing',thumb:'Media size',speed:'Motion duration'})){
   const [a,b]=limits[id],label=document.createElement('label');

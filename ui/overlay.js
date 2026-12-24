@@ -43,7 +43,7 @@ function clear(){clearTimeout(expiry);feed.replaceChildren();items=[]}
 async function init(){
  await listen('control',({payload:p})=>{
   if(p.clear){previews.clear();clear()}
-  if(p.gifUpdate&&s?.linkGIFs&&!s.eco){
+  if(p.gifUpdate&&s){
    const d=p.gifUpdate,item=items.find(i=>i.m.mid===d.mid&&i.m.channel===d.channel);
    if(item&&item.m.gif!==d.gif&&!item.m.text.includes('||')){
     item.m.gif=d.gif;item.node.querySelector('.gifPreview')?.remove();
@@ -52,7 +52,8 @@ async function init(){
   }
   if(p.near!==undefined)feed.style.visibility=p.near?'hidden':'';
   if(p.settings){
-    s=p.settings;if(!s.linkGIFs||s.eco)previews.clear();
+    if(p.settings.eco||s?.discordGIFs!==p.settings.discordGIFs||s?.externalGIFs!==p.settings.externalGIFs)previews.clear();
+    s=p.settings;
     document.documentElement.style.setProperty('--accent',accent(s));
     document.body.classList.toggle('editing',!s.locked);
     $('move').hidden=$('resize').hidden=s.locked;
@@ -81,13 +82,17 @@ async function init(){
 
 // Coalesce redraws and late Discord embeds. Keep only four recent previews in memory.
 const previews=new Map();
+function allowedGIF(src){
+ const discord=/^https:\/\/(?:cdn\.discordapp\.com|(?:media|images-ext-[0-9]+)\.discordapp\.net)\//i.test(src);
+ return !s.eco&&(discord?s.discordGIFs:s.externalGIFs);
+}
 function loadGif(item){
  const {m,node}=item,src=m.gif;
- if(!src||!s.linkGIFs||s.eco||m.text?.includes('||')||muted(m,s)||!node.isConnected)return;
- const current=()=>item.node===node&&node.isConnected&&src===m.gif&&s.linkGIFs&&!s.eco;
+ if(!src||!allowedGIF(src)||m.text?.includes('||')||muted(m,s)||!node.isConnected)return;
+ const current=()=>item.node===node&&node.isConnected&&src===m.gif&&allowedGIF(src);
  let pending=previews.get(src);
  if(!pending){
-   pending=window.__TAURI__.core.invoke('gif_preview',{source:src}).catch(()=>null);
+   pending=window.__TAURI__.core.invoke('gif_preview',{source:src,allowDiscord:!!s.discordGIFs,allowExternal:!!s.externalGIFs}).catch(()=>null);
    if(previews.size>=4)previews.delete(previews.keys().next().value);
    previews.set(src,pending);
  }

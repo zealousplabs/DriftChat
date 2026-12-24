@@ -12,7 +12,7 @@ class Element {
 function load(){
  const nodes={};
  const document={documentElement:new Element(),getElementById:id=>nodes[id]??=new Element(),
- createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['autoWidth','linkGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
+ createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['autoWidth','discordGIFs','externalGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
  const ctx=vm.createContext({document,clearTimeout,setInterval:()=>{},Option:Element,Image:class extends Element{
  constructor(){super();images.push(this);this.complete=true;this.naturalWidth=256}
  },localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -28,11 +28,11 @@ function load(){
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
- storage.set('settings',JSON.stringify({wide:true})); // Prior development build
+ storage.set('settings',JSON.stringify({wide:true,linkGIFs:true})); // Prior development build
  let run=load();await tick();
  assert.equal(run('s.autoWidth'),false);
  assert.ok(!calls.some(([k])=>k==='fit_width'));
- assert.equal(run('s.closeTray && !s.linkGIFs'),true);
+ assert.equal(run('s.closeTray && s.discordGIFs && !s.externalGIFs'),true);
  assert.ok(calls.some(([k,v])=>k==='close_mode'&&v.enabled));
  run("$('closeTray').checked=false;$('closeTray').onchange()");
  assert.ok(calls.some(([k,v])=>k==='close_mode'&&!v.enabled));
@@ -123,6 +123,16 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.throws(()=>run('applyTheme(JSON.stringify('+JSON.stringify(data)+'))'));
  }
  assert.equal(run('s.size'),30);
+ const image='https://cdn.discordapp.com/attachments/1/2/file.gif';
+ const start=images.length;
+ run("row({text:'hi',name:'A',imageGif:true,image:'"+image+"'},s)");
+ assert.equal(images.length,start+1);
+ run("$('discordGIFs').checked=false;$('discordGIFs').onchange()");
+ run("row({text:'hi',name:'A',imageGif:true,image:'"+image+"'},s)");
+ assert.equal(images.length,start+1);
+ run("$('externalGIFs').checked=true;$('externalGIFs').onchange()");
+ run=load();await tick();
+ assert.equal(run('s.externalGIFs&&!s.discordGIFs'),true);
  const prior=images.length;
  run("row({text:'<a:yay:123> <@1>',self:'1',name:'A'},s)");
  assert.equal(images.at(-1).src,'https://cdn.discordapp.com/emojis/123.gif?size=48');
@@ -158,10 +168,18 @@ async function testOverlay(){
   notices.add(nodes.noticeText.textContent);
  }
  assert.equal(notices.size,4);
- const settings={lang:0,alpha:100,size:19,linkGIFs:false},m={mid:'1',channel:'2',text:'https://tenor.com/view/cat',name:'A'};
+ const settings={lang:0,alpha:100,size:19,discordGIFs:true,externalGIFs:false},m={mid:'1',channel:'2',text:'https://tenor.com/view/cat',name:'A'};
  const gifUpdate={...m,gif:'https://example.com/cat.gif'};
  send({settings,batch:[m]});send({gifUpdate});
- settings.linkGIFs=true;
+ assert.equal(requests.length,0);
+ const proxy='https://images-ext-1.discordapp.net/external/test/cat.gif';
+ send({gifUpdate:{...m,gif:proxy}});await tick();
+ assert.deepEqual(requests,[proxy]);
+ send({settings:{...settings,discordGIFs:false}});
+ assert.equal(nodes.feed.children[0].querySelector('.gifPreview'),undefined);
+ requests.length=0;
+ settings.externalGIFs=true;
+ send({clear:true,settings,batch:[{...m,gif:null}]});
  send({settings,gifUpdate:{...gifUpdate,channel:'3'}});
  assert.equal(requests.length,0);
  send({gifUpdate});await tick();

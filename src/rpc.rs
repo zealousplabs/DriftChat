@@ -249,11 +249,12 @@ fn message(v: &Value, active: &str) -> Option<Value> {
         if !url.starts_with("https://cdn.discordapp.com/attachments/") || url.len()>2048
           || file.starts_with("SPOILER_") || a["size"].as_u64()? > 4_194_304
           || !matches!(a["content_type"].as_str()?, "image/png"|"image/jpeg"|"image/webp"|"image/gif") {return None;}
-        Some(url)
+        Some((url,a["content_type"]=="image/gif"))
     });
+    let (image,image_gif)=image.map_or((None,false),|(url,gif)|(Some(url),gif));
     Some(json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),
       "id":author["id"],"username":author["username"],"avatar":avatar,"text":body,"bot":author["bot"]==true,
-      "mid":m["id"],"gif":crate::gifs::candidate(m),"mentions":mentions,"reply":reply,"image":image,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
+      "mid":m["id"],"gif":crate::gifs::candidate(m),"mentions":mentions,"reply":reply,"image":image,"imageGif":image_gif,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
 }
 fn choices(data: &Value, channels: bool) -> Vec<Value> {
     data.as_array()
@@ -399,6 +400,9 @@ mod tests {
         assert_eq!(shown["mentions"],json!(["4"]));
         assert!(shown["reply"].is_null());
         assert!(shown["image"].is_string());
+        assert_eq!(shown["imageGif"],false);
+        event["data"]["message"]["attachments"][0]["content_type"]=json!("image/gif");
+        assert_eq!(message(&event,"5").unwrap()["imageGif"],true);
         event["data"]["message"]["attachments"][0]["filename"]=json!("SPOILER_photo.png");
         assert!(message(&event,"5").unwrap()["image"].is_null());
     }

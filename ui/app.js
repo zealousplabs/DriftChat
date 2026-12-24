@@ -135,7 +135,7 @@ function rpcEvent({payload:p}){
  case 'live':
    if(room.value===d.channel){attempts=0;status('Listening');remember()}break;
  case 'gifUpdate':{
-   if(!visible||paused||!s.linkGIFs||s.eco||!d.mid||!(d.channel===room.value||pins.has(d.channel)))break;
+   if(!visible||paused||s.eco||!d.mid||!(d.channel===room.value||pins.has(d.channel)))break;
    const pending=queue.find(x=>x.mid===d.mid&&x.channel===d.channel);
    if(pending){if(!pending.text.includes('||'))pending.gif=d.gif}else control({gifUpdate:d});
    break;

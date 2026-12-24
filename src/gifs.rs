@@ -1,4 +1,4 @@
-// Remote media is opt-in. Only fetch HTTPS, with no cookies, redirects or private destinations.
+// Direct requests to external hosts are opt-in. Only fetch HTTPS, with no cookies, redirects or private destinations.
 use reqwest::Url;
 use std::net::IpAddr;
 use serde_json::Value;
@@ -17,6 +17,17 @@ fn provider(u:&Url)->bool {
         .iter().any(|d|u.host_str().is_some_and(|h|h==*d||h.ends_with(&format!(".{d}"))))
 }
 
+fn discord_media(u:&Url)->bool {
+    let Some(host)=u.domain() else {return false};
+    matches!(host,"cdn.discordapp.com"|"media.discordapp.net") ||
+        host.strip_prefix("images-ext-").and_then(|s|s.strip_suffix(".discordapp.net"))
+            .is_some_and(|n|!n.is_empty() && n.bytes().all(|b|b.is_ascii_digit()))
+}
+
+fn allowed(u:&Url,discord:bool,external:bool)->bool {
+    if discord_media(u){discord}else{external}
+}
+
 fn direct(u:&Url)->bool {
     let path=u.path().to_ascii_lowercase();
     path.ends_with(".gif") || path.ends_with(".avif")
@@ -33,7 +44,7 @@ pub fn candidate(m:&Value)->Option<String> {
         for e in embeds.iter().take(10) {
             let gifv=e["type"]=="gifv";
             for key in ["video","image","thumbnail"] {
-                for field in ["proxy_url","url"] {
+                for field in ["proxy_url","proxyURL","proxyUrl","url"] {
                     let Some(raw)=e[key][field].as_str() else {continue};
                     let Some(u)=secure(raw) else {continue};
                     if direct(&u) || (gifv && provider(&u) && key!="thumbnail") {
@@ -123,7 +134,7 @@ fn format(data:&[u8])->Option<&'static str>{
 
 #[cfg(feature="desktop")]
 #[tauri::command]
-pub async fn gif_preview(window:tauri::WebviewWindow, source:String)->Option<String>{
+pub async fn gif_preview(window:tauri::WebviewWindow, source:String, allow_discord:bool, allow_external:bool)->Option<String>{
     use base64::{Engine,engine::general_purpose::STANDARD};
     use std::time::Duration;
     static SLOTS:tokio::sync::Semaphore=tokio::sync::Semaphore::const_new(3);
@@ -131,10 +142,12 @@ pub async fn gif_preview(window:tauri::WebviewWindow, source:String)->Option<Str
     let _permit=SLOTS.try_acquire().ok()?;
     tokio::time::timeout(Duration::from_secs(9),async {
         let mut u=secure(&source)?;
+        if !allowed(&u,allow_discord,allow_external){return None;}
         if !direct(&u) && !provider(&u){return None;}
         if !direct(&u) && matches!(u.domain()?, "tenor.com"|"www.tenor.com"|"klipy.com"|"www.klipy.com"|"giphy.com"|"www.giphy.com") {
             let html=download(u,1_048_576).await?;
             u=picker_source(&String::from_utf8_lossy(&html))?;
+            if !allowed(&u,allow_discord,allow_external){return None;}
         }
         let trusted=provider(&u);
         let data=download(u,8_388_608).await?;
@@ -160,6 +173,19 @@ mod tests {
         assert!(candidate(&e).unwrap().contains("images-ext-1"));
         assert!(picker_source(r#"<meta property="og:video" content="https://media.tenor.com/a.mp4">"#).is_some());
         assert!(picker_source(r#"<meta property="og:image" content="https://other.test/a.gif">"#).is_none());
+    }
+    #[test]
+    fn separate_preview_permissions(){
+        for host in ["cdn.discordapp.com","media.discordapp.net","images-ext-1.discordapp.net"]{
+            let u=secure(&format!("https://{host}/a.gif")).unwrap();
+            assert!(allowed(&u,true,false));
+            assert!(!allowed(&u,false,true));
+        }
+        for host in ["gifconvert.vxtwitter.com","cdn.discordapp.com.example.org","images-ext-a.discordapp.net","media.tenor.com"]{
+            let u=secure(&format!("https://{host}/a.gif")).unwrap();
+            assert!(!allowed(&u,true,false));
+            assert!(allowed(&u,false,true));
+        }
     }
     #[test]
     fn animated_avif(){

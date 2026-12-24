@@ -80,8 +80,8 @@ Automatic reconnect retries a lost desktop connection up to five times. Discord 
 
 ## GIF previews
 
-In the development build, enable **Settings → Chat tools → Messages → GIF picker and external GIF links**. Send a GIF from Discord’s own picker or paste an HTTPS link ending in .gif or .avif. Animated AVIF playback depends on the system webview. DriftChat displays incoming messages and cannot send GIFs. For uploaded images, use **Image and GIF previews** separately.
+Open **Settings → Chat tools → Messages**. **Discord GIFs** starts on and shows GIF attachments and picker media served through Discord. **External GIF and AVIF links** starts off. Enable it to load HTTPS .gif and .avif links and picker previews that require a direct connection to another host. Animated AVIF playback depends on the system webview. Other image attachments have a separate switch.
 
 One GIF per message can appear, including video loops from supported Discord embeds. Some Tenor, Klipy and GIPHY links work without an embed. Support depends on what the provider returns and the codecs on your device. Redirects, unsupported media and files over 8 MiB fall back to message text. Performance mode disables previews.
 
-This setting starts off. Enabling it lets linked hosts see your IP address and requested URLs, even for links other people post. Only enable it in channels you trust.
+Enabling external previews lets linked hosts see your IP address and requested URLs, even for links other people post. Only enable it in channels you trust.
