@@ -528,7 +528,7 @@ Object.assign(words,{"Chat tools": ["Chat tools", "أدوات الدردشة", "
 "Deck help": ["Assign these global shortcuts to Hotkey buttons. Edit them in Settings.", "اربط الاختصارات العامة بأزرار Stream Deck وعدّلها في الإعدادات.", "Asigna los atajos globales a botones de Stream Deck. Edítalos en Ajustes.", "Associez les raccourcis globaux aux boutons Stream Deck. Modifiez-les dans les réglages."],
 "Channels": ["Channels", "القنوات", "Canales", "Salons"],
 "Pin help": ["Press ＋ while listening to keep a channel in view. Pin up to three and switch to another. Disconnect clears pins.", "اضغط ＋ أثناء الاستماع لتثبيت ثلاث قنوات كحد أقصى ثم انتقل إلى أخرى. يُلغى التثبيت عند قطع الاتصال.", "Pulsa ＋ para fijar hasta tres canales y cambia a otro. Se liberan al desconectar.", "Utilisez ＋ pour épingler trois salons au maximum puis changez de salon. Déconnexion pour les retirer."],
-"Data notice": ["ZealousP Labs receives no messages or usage data from the app. Discord handles authorization and media. Optional updates contact GitHub. Preferences are saved locally.", "لا يستلم المطوّر رسائلك أو بيانات استخدامك. يتولى ديسكورد التفويض والوسائط. التحديثات الاختيارية تتصل بـ GitHub. تُحفظ التفضيلات محليًا.", "ZealousP Labs no recibe mensajes ni datos de uso. Discord gestiona permisos y medios. Las actualizaciones opcionales consultan GitHub. Preferencias locales.", "ZealousP Labs ne reçoit ni messages ni données d’usage. Discord gère les autorisations et les médias. Les mises à jour facultatives utilisent GitHub. Préférences locales."],
+"Data notice": ["ZealousP Labs receives no messages or usage data from the app. Discord handles authorization and Discord media. Optional GIF previews contact external hosts. Optional updates contact GitHub. Preferences are saved locally.", "لا يستلم المطوّر رسائلك أو بيانات استخدامك. يتولى ديسكورد التفويض والوسائط. تتصل معاينات GIF الاختيارية بمواقع خارجية. التحديثات الاختيارية تتصل بـ GitHub. تُحفظ التفضيلات محليًا.", "ZealousP Labs no recibe mensajes ni datos de uso. Discord gestiona permisos y medios. Las vistas previas opcionales de GIF contactan con sitios externos. Las actualizaciones opcionales consultan GitHub. Preferencias locales.", "ZealousP Labs ne reçoit ni messages ni données d’usage. Discord gère les autorisations et les médias. Les aperçus GIF facultatifs contactent des sites externes. Les mises à jour facultatives utilisent GitHub. Préférences locales."],
 "Privacy policy": ["Privacy policy", "سياسة الخصوصية", "Política de privacidad", "Politique de confidentialité"],
 "Terms of service": ["Terms of service", "شروط الخدمة", "Términos de servicio", "Conditions d’utilisation"],
 "Local data": ["Local data", "البيانات المحلية", "Datos locales", "Données locales"],
@@ -543,7 +543,7 @@ Object.assign(words,{"Chat tools": ["Chat tools", "أدوات الدردشة", "
 "Highlight mentions": ["Highlight mentions", "تمييز الإشارات", "Resaltar menciones", "Surligner les mentions"],
 "Role colors": ["Role colors when available", "ألوان الرتب عند توفرها", "Colores de rol disponibles", "Couleurs des rôles disponibles"],
 "Group messages": ["Group messages", "تجميع الرسائل", "Agrupar mensajes", "Grouper les messages"],
-"Media previews": ["Image and GIF previews", "معاينة الصور وGIF", "Imágenes y GIF", "Images et GIF"],
+"Media previews": ["Other image attachments", "مرفقات الصور الأخرى", "Otras imágenes adjuntas", "Autres images jointes"],
 "Collapse repeats": ["Collapse repeats", "دمج التكرار", "Combinar repeticiones", "Fusionner les répétitions"],
 "Hide bots": ["Hide bots", "إخفاء البوتات", "Ocultar bots", "Masquer les bots"],
 "Bubbles": ["Message bubbles", "فقاعات الرسائل", "Burbujas", "Bulles"],
@@ -562,3 +562,11 @@ Object.assign(words,{"Chat tools": ["Chat tools", "أدوات الدردشة", "
 "Clear chat": ["Clear chat", "مسح المحادثة", "Vaciar chat", "Vider le chat"],
 "Next profile": ["Next profile", "الملف التالي", "Perfil siguiente", "Profil suivant"],
 "Paused": ["Paused", "متوقف مؤقتًا", "En pausa", "En pause"]});
+Object.assign(words,{
+ 'Tray notice':['Still running in the system tray. Use the tray icon to reopen or quit.','لا يزال التطبيق يعمل في شريط النظام. استخدم الأيقونة لفتحه أو إنهائه.','DriftChat sigue en la bandeja del sistema. Usa el icono para abrirlo o salir.','DriftChat reste actif. Utilisez son icône dans la zone de notification pour le rouvrir ou quitter.'],
+ 'Close to tray':['Minimize to tray on close','التصغير إلى شريط النظام عند الإغلاق','Minimizar a la bandeja al cerrar','Réduire dans la zone de notification à la fermeture'],
+ 'Wide chat':['Widen overlay with text size','توسيع المحادثة عند تكبير الخط','Ampliar la ventana al aumentar el texto','Élargir la fenêtre avec le texte'],
+ 'Discord GIFs':['Discord GIFs','صور GIF من ديسكورد','GIF de Discord','GIF Discord'],
+ 'Link GIFs':['External GIF and AVIF links','روابط GIF وAVIF الخارجية','Enlaces externos de GIF y AVIF','Liens GIF et AVIF externes'],
+ 'Link warning':['Off by default. GIF hosts can see your IP and the requested URL. Performance mode disables previews.','معطّل افتراضيًا. قد يرى موقع الصور عنوان IP والرابط المطلوب. يعطّل وضع الأداء المعاينات.','Desactivado por defecto. El sitio del GIF recibe tu IP y la URL. El modo rendimiento desactiva las vistas previas.','Désactivé par défaut. Le site du GIF reçoit votre IP et l’URL. Le mode performance désactive les aperçus.']
+});

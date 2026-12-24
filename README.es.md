@@ -6,7 +6,7 @@
 <p align="center">Lee hasta cuatro canales en una ventana transparente. Los clics pasan directamente al juego o al vídeo.</p>
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0"><strong>v0.9.0 · Beta</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.1"><strong>v0.9.1 · Beta</strong></a> &nbsp; · &nbsp;
   <a href="#demo">Demo</a> &nbsp; · &nbsp;
   <a href="#start">Primeros pasos</a> &nbsp; · &nbsp;
   <a href="#faq">Ayuda</a> &nbsp; · &nbsp;
@@ -17,9 +17,9 @@
 > **Acceso a la beta** — Cualquiera puede probar la demo sin conexión. Para ver mensajes en directo necesitas Discord de escritorio y haber aceptado una invitación de prueba. [Solicitar una invitación](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta)
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Descargar · Windows x64 (.exe)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Descargar · Windows x64 (.exe)"></a>
   &nbsp;
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Descargar · Linux x64 (.AppImage)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Descargar · Linux x64 (.AppImage)"></a>
 </p>
 
 <p align="center">Ambos archivos se distribuyen sin firma digital. <a href="docs/USAGE.md#installation-and-display-troubleshooting">Verificar la descarga</a> · <a href="CHANGELOG.md">Notas de la versión</a></p>
@@ -38,7 +38,9 @@ Mensajes de ejemplo en Linux. Mira cómo llegan los mensajes, explora los ajuste
 
 1. En Windows, ejecuta el instalador. Necesitas WebView2. En Linux, guarda la AppImage en una carpeta permanente, permite su ejecución en Propiedades → Permisos y ábrela.
 2. Selecciona **Probar demo** para ver el chat sin Discord. Para usarlo en directo, inicia sesión en Discord de escritorio con la cuenta invitada, pulsa **Conectar a Discord** y elige un servidor y un canal de texto.
-3. Desactiva **Pasar clics** para mover la ventana y cambiar su tamaño. Vuelve a activarlo y minimiza el panel en la bandeja del sistema. Si cierras el panel, DriftChat se cierra.
+3. Desactiva **Pasar clics** para mover la ventana y cambiar su tamaño. Vuelve a activarlo y minimiza el panel en la bandeja del sistema. Al cerrar el panel, DriftChat sigue activo si hay una bandeja disponible. Elige Salir en la bandeja para cerrarlo.
+
+**Novedades de 0.9.1** · Los GIF de Discord están activados. Los enlaces externos GIF y AVIF se activan por separado en Ajustes → Herramientas de chat → Mensajes. Los sitios externos pueden ver tu IP y la URL solicitada si los activas. En Escritorio puedes desactivar la minimización al cerrar o activar el ajuste del ancho al aumentar el texto.
 
 ## Personalización
 
@@ -94,7 +96,7 @@ La captura de pantalla puede incluir el chat. Comprueba la vista previa antes de
 
 DriftChat procesa los mensajes localmente. No envía conversaciones ni estadísticas de uso a ZealousP Labs. Discord gestiona la autorización y los archivos multimedia solicitados. Las comprobaciones opcionales de actualizaciones consultan GitHub. Las preferencias y los favoritos se guardan en tu dispositivo.
 
-[Política de privacidad](https://zealousp.com/driftchat-privacy.html) · [Condiciones](https://zealousp.com/driftchat-terms.html) · [Revisión de seguridad](docs/REVIEW.md) · [Informar de un problema de seguridad en privado](SECURITY.md)
+[Política de privacidad](PRIVACY.md) · [Condiciones](https://zealousp.com/driftchat-terms.html) · [Revisión de seguridad](docs/REVIEW.md) · [Informar de un problema de seguridad en privado](SECURITY.md)
 
 ---
 

@@ -33,6 +33,9 @@
 <small data-t="Accent color"></small><div id="colors" class="line"></div></section>
 <section id="desktop"><h2 data-t="Desktop"></h2>
 <label><span data-t="Launch minimized at login"></span><input id="startup" type="checkbox" disabled></label>
+<label><span data-t="Close to tray"></span><input id="closeTray" type="checkbox"></label>
+<small id="trayError" hidden data-t="Tray unavailable"></small>
+<label><span data-t="Wide chat"></span><input id="autoWidth" type="checkbox"></label>
 <small id="startError" hidden role="status" data-t="Startup failed"></small></section>
 <section id="connection"><h2 data-t="Connection"></h2></section>
 <section id="keys">
@@ -43,7 +46,7 @@
 <label><span data-t="Font"></span><select id="font"><option>System</option><option>Arial</option><option>Verdana</option><option>Tahoma</option><option>Georgia</option><option>Monospace</option></select></label>
 <label><span data-t="Text color"></span><select id="color"><option data-t="White"></option><option data-t="Cream"></option><option data-t="Mint"></option></select></label>
 </section><section id="updates">
-<div class="line"><h2 data-t="Updates"></h2><small dir="ltr">DriftChat 0.9.0</small></div>
+<div class="line"><h2 data-t="Updates"></h2><small dir="ltr">DriftChat 0.9.1</small></div>
 <label><span data-t="Daily checks"></span><input type="checkbox" id="daily"></label>
 <label><span data-t="Use GitHub CLI"></span><input type="checkbox" id="privateFeed"></label>
 <small id="updateMsg" role="status"></small>
@@ -82,7 +85,7 @@
 <div class="column"><section><h2>Stream Deck</h2><small data-t="Deck help"></small><div id="deck"></div></section>
 <section><h2 data-t="Channels"></h2><small data-t="Pin help"></small></section></div></main>
 <main id="legal" hidden>
-<div class="column"><section><h2>DriftChat · 0.9.0</h2><strong data-t="Promise"></strong><p data-t="Data notice"></p>
+<div class="column"><section><h2>DriftChat · 0.9.1</h2><strong data-t="Promise"></strong><p data-t="Data notice"></p>
 <button id="privacy" data-t="Privacy policy"></button><button id="terms" data-t="Terms of service"></button>
 <small>ZealousP Labs · zealousplabs@gmail.com</small></section>
 <section><h2 data-t="Local data"></h2><small data-t="Clear hint"></small><button id="erase" data-t="Erase"></button></section></div>

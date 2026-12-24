@@ -12,7 +12,7 @@ class Element {
 function load(){
  const nodes={};
  const document={documentElement:new Element(),getElementById:id=>nodes[id]??=new Element(),
- createElement:()=>new Element(),querySelectorAll:()=>[]};
+ createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['autoWidth','discordGIFs','externalGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
  const ctx=vm.createContext({document,clearTimeout,setInterval:()=>{},Option:Element,Image:class extends Element{
  constructor(){super();images.push(this);this.complete=true;this.naturalWidth=256}
  },localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -28,7 +28,29 @@ function load(){
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
+ storage.set('settings',JSON.stringify({wide:true,linkGIFs:true})); // Prior development build
  let run=load();await tick();
+ assert.equal(run('s.autoWidth'),false);
+ assert.ok(!calls.some(([k])=>k==='fit_width'));
+ assert.equal(run('s.closeTray && s.discordGIFs && !s.externalGIFs'),true);
+ assert.ok(calls.some(([k,v])=>k==='close_mode'&&v.enabled));
+ run("$('closeTray').checked=false;$('closeTray').onchange()");
+ assert.ok(calls.some(([k,v])=>k==='close_mode'&&!v.enabled));
+ run=load();await tick();
+ assert.equal(run('s.closeTray'),false);
+ const before=calls.length;
+ run("$('size').value=32;$('size').oninput()");
+ assert.equal(run('s.size'),32);
+ assert.ok(!calls.slice(before).some(([k])=>['fit_width','layout','overlay'].includes(k)));
+ run("$('autoWidth').checked=true;$('autoWidth').onchange()");
+ assert.ok(calls.some(([k,v])=>k==='fit_width'&&v.size===32));
+ run=load();await tick();
+ assert.equal(run('s.autoWidth'),true);
+ run("$('autoWidth').checked=false;$('autoWidth').onchange()");
+ const fitCount=calls.filter(([k])=>k==='fit_width').length;
+ run("$('size').value=19;$('size').oninput()");
+ assert.equal(calls.filter(([k])=>k==='fit_width').length,fitCount);
+ console.log('Passed tray preferences, GIF opt-in and independent text sizing.');
  run("keyButtons[0].click();document.onkeydown({code:'KeyL',ctrlKey:true,altKey:true,preventDefault(){}})");
  assert.equal(run('notice'),'Already assigned');
  run("document.onkeydown({code:'KeyK',ctrlKey:true,shiftKey:true,preventDefault(){}})");
@@ -101,6 +123,16 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
   assert.throws(()=>run('applyTheme(JSON.stringify('+JSON.stringify(data)+'))'));
  }
  assert.equal(run('s.size'),30);
+ const image='https://cdn.discordapp.com/attachments/1/2/file.gif';
+ const start=images.length;
+ run("row({text:'hi',name:'A',imageGif:true,image:'"+image+"'},s)");
+ assert.equal(images.length,start+1);
+ run("$('discordGIFs').checked=false;$('discordGIFs').onchange()");
+ run("row({text:'hi',name:'A',imageGif:true,image:'"+image+"'},s)");
+ assert.equal(images.length,start+1);
+ run("$('externalGIFs').checked=true;$('externalGIFs').onchange()");
+ run=load();await tick();
+ assert.equal(run('s.externalGIFs&&!s.discordGIFs'),true);
  const prior=images.length;
  run("row({text:'<a:yay:123> <@1>',self:'1',name:'A'},s)");
  assert.equal(images.at(-1).src,'https://cdn.discordapp.com/emojis/123.gif?size=48');
@@ -112,3 +144,58 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(run("row({text:'Hi',name:'A',reply:{name:'foo',text:'secret'}},s).children.some(e=>e.className==='quote')"),false);
  console.log('Passed pin limit, privacy hide, user and keyword filters, theme isolation, emoji and media, performance and highlights.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+async function testOverlay(){
+ const nodes={},requests=[];
+ class Node extends Element{
+  constructor(tag){super();this.tag=tag;this.isConnected=true}
+  querySelector(sel){return this.children.find(x=>x.className?.split(' ').includes(sel.slice(1)))}
+  append(...children){super.append(...children);for(const c of children)if(c instanceof Node)c.parent=this}
+  remove(){this.isConnected=false;this.parent.children=this.parent.children.filter(c=>c!==this)}
+  set src(value){this.onload?.()}
+ }
+ let send,lang=0;
+ const ctx=vm.createContext({clearTimeout,performance,localStorage:{getItem:()=>JSON.stringify({lang})},
+  document:{documentElement:new Node(),body:new Node(),createElement:t=>new Node(t),getElementById:id=>nodes[id]??=new Node()},
+  window:{addEventListener(){},__TAURI__:{window:{getCurrentWindow:()=>({})},
+   event:{listen:async(k,f)=>{send=payload=>f({payload})},emitTo(){}},
+   core:{invoke:async(k,{source})=>{requests.push(source);return source.includes('fail')?null:source.includes('.avif')?'data:image/avif;base64,AA==':'data:image/gif;base64,AA=='}}}}});
+ for(const f of ['i18n','chat','overlay','notice'])vm.runInContext(fs.readFileSync('ui/'+f+'.js','utf8'),ctx);
+ const notices=new Set();
+ for(lang=0;lang<4;lang++){
+  vm.runInContext('translateNotice()',ctx);
+  assert.equal(ctx.document.documentElement.dir,lang===1?'rtl':'ltr');
+  notices.add(nodes.noticeText.textContent);
+ }
+ assert.equal(notices.size,4);
+ const settings={lang:0,alpha:100,size:19,discordGIFs:true,externalGIFs:false},m={mid:'1',channel:'2',text:'https://tenor.com/view/cat',name:'A'};
+ const gifUpdate={...m,gif:'https://example.com/cat.gif'};
+ send({settings,batch:[m]});send({gifUpdate});
+ assert.equal(requests.length,0);
+ const proxy='https://images-ext-1.discordapp.net/external/test/cat.gif';
+ send({gifUpdate:{...m,gif:proxy}});await tick();
+ assert.deepEqual(requests,[proxy]);
+ send({settings:{...settings,discordGIFs:false}});
+ assert.equal(nodes.feed.children[0].querySelector('.gifPreview'),undefined);
+ requests.length=0;
+ settings.externalGIFs=true;
+ send({clear:true,settings,batch:[{...m,gif:null}]});
+ send({settings,gifUpdate:{...gifUpdate,channel:'3'}});
+ assert.equal(requests.length,0);
+ send({gifUpdate});await tick();
+ const row=nodes.feed.children[0];
+ assert.equal(row.querySelector('.body').hidden,true);
+ assert.equal(row.querySelector('.gifPreview').tag,'img');
+ send({gifUpdate:{...gifUpdate,gif:'https://example.com/fail.gif'}});await tick();
+ assert.equal(row.querySelector('.body').hidden,false);
+ assert.equal(row.querySelector('.gifPreview'),undefined);
+ send({settings:{...settings,eco:true},batch:[gifUpdate]});
+ assert.equal(requests.length,2);
+ const url='https://gifconvert.vxtwitter.com/tweet_video/HaFDnomXkAAFsGG.avif?name=orig';
+ send({clear:true,settings,batch:[{...m,text:url,gif:url}]});await tick();
+ assert.equal(requests.at(-1),url);
+ assert.equal(nodes.feed.children[0].querySelector('.gifPreview').tag,'img');
+ assert.equal(nodes.feed.children[0].querySelector('.body').hidden,true);
+ console.log('Passed localized tray notices, delayed GIF matching, fallback and performance mode.');
+}
+testOverlay().catch(e=>{console.error(e);process.exitCode=1});

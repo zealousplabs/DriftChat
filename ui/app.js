@@ -1,6 +1,7 @@
 'use strict';
 const {invoke}=window.__TAURI__.core;
 const {listen,emitTo}=window.__TAURI__.event;
+const widen=()=>{if(s.autoWidth)invoke('fit_width',{size:s.size}).catch(()=>report('Layout error'))};
 const defaults={...studioDefaults,lang:0,dark:true,tint:0,size:19,opacity:0,life:18,font:0,color:0,
  names:true,avatars:true,initials:false,outline:true,shadow:true,motion:true,auto:true,remember:false};
 const s={...defaults,...JSON.parse(localStorage.getItem('settings')||'{}'),locked:true};
@@ -75,7 +76,7 @@ function display(show,reset=false){
  if(!show)paused=false;
  if(!show)wipe();
  buttons();control({settings:s});
- invoke('overlay',{visible,locked:s.locked,restore:reset}).catch(e=>status('Connection error',String(e)));
+ invoke('overlay',{visible,locked:s.locked,restore:reset}).then(()=>{if(show||reset)widen()}).catch(e=>status('Connection error',String(e)));
 }
 function test(){
  if(demo){clearInterval(demo);demo=null;display(false);status('Offline');return}
@@ -133,6 +134,12 @@ function rpcEvent({payload:p}){
    restore=null;break;
  case 'live':
    if(room.value===d.channel){attempts=0;status('Listening');remember()}break;
+ case 'gifUpdate':{
+   if(!visible||paused||s.eco||!d.mid||!(d.channel===room.value||pins.has(d.channel)))break;
+   const pending=queue.find(x=>x.mid===d.mid&&x.channel===d.channel);
+   if(pending){if(!pending.text.includes('||'))pending.gif=d.gif}else control({gifUpdate:d});
+   break;
+ }
  case 'message':
    if(d.channel===room.value||pins.has(d.channel)){
      d.self=account;d.ping=!!account&&(d.mentions?.includes(account)||d.text.includes('<@'+account+'>')||d.text.includes('<@!'+account+'>'));
@@ -155,7 +162,7 @@ function shortcut(k){
 for(const [k,title,min,max] of [['size','Text size',12,42],['opacity','Background',0,100],['life','Fade after',0,90]]){
  const div=document.createElement('div');
  div.innerHTML='<label for="'+k+'"><span data-t="'+title+'"></span><output id="'+k+'Val"></output></label><input type="range" id="'+k+'" min="'+min+'" max="'+max+'">';
- $('sliders').append(div);$(k).oninput=()=>{s[k]=+$(k).value;render()};
+ $('sliders').append(div);$(k).oninput=()=>{s[k]=+$(k).value;if(k==='size')widen();render()};
 }
 for(const [k,title] of Object.entries({auto:'Auto reconnect',remember:'Remember channel',names:'Color usernames',avatars:'Profile pictures',initials:'Message initials',outline:'Text outline',shadow:'Shadow',motion:'Smooth scrolling'})){
  const l=document.createElement('label');
@@ -167,6 +174,8 @@ for(const input of document.querySelectorAll('[type=checkbox]')){
  const k=input.id;if(['startup','daily','privateFeed'].includes(k))continue;input.checked=s[k];
  input.onchange=()=>{
   s[k]=input.checked;
+  if(k==='autoWidth')widen();
+  if(k==='closeTray')invoke('close_mode',{enabled:s.closeTray});
   if(k==='avatars')$('initials').disabled=s.avatars;
   if(k==='remember'){
    if(!s.remember){restore=null;Object.keys(localStorage).filter(k=>k.startsWith('room:')).forEach(k=>localStorage.removeItem(k))}
@@ -272,6 +281,7 @@ document.onkeydown=e=>{
 };
 async function init(){
  initExtras();initStudio();
+ invoke('close_mode',{enabled:s.closeTray});widen();
  empty(guild);empty(room);
  await listen('ready',()=>control({settings:s}));
  await listen('hotkey',e=>{if(recording<0&&!updating)shortcut(e.payload)});

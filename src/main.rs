@@ -3,6 +3,7 @@
     windows_subsystem = "windows"
 )]
 mod rpc;
+mod gifs;
 mod features;
 #[cfg(feature = "desktop")]
 #[path = "desktop.rs"]
@@ -29,6 +30,8 @@ mod desktop {
     struct StateData {
         current: Mutex<Option<Session>>,
         global: AtomicBool,
+        close_tray: AtomicBool,
+        notice: std::sync::atomic::AtomicU64,
     }
 
     #[tauri::command]
@@ -98,6 +101,43 @@ mod desktop {
         std::thread::spawn(move || { let _ = child.wait(); });
         Ok(())
     }
+    #[tauri::command]
+    fn close_mode(window:tauri::WebviewWindow, state:State<StateData>, enabled:bool) {
+        if window.label()=="main" {state.close_tray.store(enabled,Ordering::Relaxed);}
+    }
+    fn show_notice(app:&AppHandle) {
+        let Some(w)=app.get_webview_window("notice") else {return};
+        if let Some(m)=app.get_webview_window("main").and_then(|m|m.current_monitor().ok().flatten()){
+            let a=m.work_area();
+            let scale=m.scale_factor();
+            let x=a.position.x+(a.size.width as i32-(380.*scale) as i32).max(0);
+            let y=a.position.y+(a.size.height as i32-(120.*scale) as i32).max(0);
+            let _=w.set_position(PhysicalPosition::new(x,y));
+        }
+        let id=app.state::<StateData>().notice.fetch_add(1,Ordering::Relaxed)+1;
+        let _=w.show();
+        let _=w.set_ignore_cursor_events(true);
+        tauri::async_runtime::spawn(async move {
+            tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+            if w.state::<StateData>().notice.load(Ordering::Relaxed)==id {let _=w.hide();}
+        });
+    }
+    #[tauri::command]
+    fn fit_width(window:tauri::WebviewWindow,app:AppHandle,size:u32)->Option<()>{
+        if window.label()!="main" {return None;}
+        let w=app.get_webview_window("overlay")?;
+        let m=w.current_monitor().ok()??;
+        let a=m.work_area();
+        let pos=w.outer_position().ok()?;
+        let old=w.outer_size().ok()?;
+        let target=crate::features::reading_width(size,m.scale_factor(),a.size.width);
+        if old.height==0 || old.width==0 || target<=old.width {return Some(());}
+        let free=a.size.width.saturating_sub(old.width) as f64;
+        let ratio=if free>0. {((pos.x-a.position.x) as f64/free).clamp(0.,1.)}else{0.};
+        let x=a.position.x+((a.size.width-target) as f64*ratio).round() as i32;
+        w.set_size(tauri::PhysicalSize::new(target,old.height)).ok()?;
+        w.set_position(PhysicalPosition::new(x,pos.y)).ok()
+    }
     fn reset(app: &AppHandle) -> tauri::Result<()> {
         let overlay = app.get_webview_window("overlay").unwrap();
         if let Some(m) = app.get_webview_window("main").unwrap().current_monitor()? {
@@ -162,6 +202,7 @@ mod desktop {
             .manage(StateData::default())
             .invoke_handler(tauri::generate_handler![
                 session,
+                close_mode,fit_width,crate::gifs::gif_preview,
                 subscribe,
                 overlay,
                 global_keys,
@@ -202,8 +243,20 @@ mod desktop {
                 Ok(())
             })
             .on_window_event(|win, event| {
-                if win.label() == "main" && matches!(event, WindowEvent::CloseRequested { .. }) {
-                    save_geometry(win.app_handle());
+                if let WindowEvent::CloseRequested { api, .. }=event {
+                    if win.label()=="notice" {
+                        api.prevent_close();
+                        let _=win.hide();
+                    }
+                    if win.label()=="main" {
+                        let app=win.app_handle();
+                        save_geometry(app);
+                        if app.state::<StateData>().close_tray.load(Ordering::Relaxed)
+                            && crate::native::tray_ready(app) && win.hide().is_ok() {
+                            api.prevent_close();
+                            show_notice(app);
+                        }
+                    }
                 }
                 if win.label() == "main" && matches!(event, WindowEvent::Destroyed) {
                     win.app_handle().exit(0)

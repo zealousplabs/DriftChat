@@ -65,7 +65,7 @@ function row(m,s,group=false){
  if(!group)div.append(label);
  const body=segment(div,'bdi','','body');format(body,m,s);
  if(m.count>1)segment(div,'small',' ×'+m.count,'repeat');
- if(s.media&&!s.eco&&/^https:\/\/cdn\.discordapp\.com\/attachments\/\d+\/\d+\//.test(m.image)){
+ if((m.imageGif?s.discordGIFs:s.media)&&!s.eco&&/^https:\/\/cdn\.discordapp\.com\/attachments\/\d+\/\d+\//.test(m.image)){
   const img=picture(m.image,'[media]','attachment');img.style.maxHeight=s.thumb+'px';div.append(img);
  }
  return div;

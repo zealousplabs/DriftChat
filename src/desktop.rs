@@ -3,6 +3,19 @@ use serde_json::{Value,json};
 use tauri::{AppHandle,Manager,Emitter,PhysicalPosition,PhysicalSize,menu::{Menu,MenuItem},tray::TrayIconBuilder};
 use std::time::Duration;
 
+pub fn tray_ready(app:&AppHandle)->bool {
+    if app.try_state::<Labels>().is_none(){return false;}
+    #[cfg(target_os="linux")]
+    {
+        // Do not hide the only usable window on desktops without an indicator host.
+        return std::process::Command::new("/usr/bin/gdbus").args(["call","--session","--timeout","1",
+            "--dest","org.kde.StatusNotifierWatcher","--object-path","/StatusNotifierWatcher",
+            "--method","org.freedesktop.DBus.Properties.Get","org.kde.StatusNotifierWatcher",
+            "IsStatusNotifierHostRegistered"]).output().is_ok_and(|v|v.status.success() && String::from_utf8_lossy(&v.stdout).contains("true"));
+    }
+    #[cfg(not(target_os="linux"))]
+    true
+}
 struct Labels(Vec<MenuItem<tauri::Wry>>);
 
 pub fn tray(app: &AppHandle) -> tauri::Result<()> {
@@ -37,13 +50,13 @@ pub fn tray_labels(window: tauri::WebviewWindow, app: AppHandle, labels: [String
     if window.label() != "main" { return false; }
     let Some(items) = app.try_state::<Labels>() else {return false;};
     for (item,text) in items.0.iter().zip(labels) { let _ = item.set_text(text); }
-    true
+    tray_ready(&app)
 }
 
 #[tauri::command]
 pub fn to_tray(window: tauri::WebviewWindow, app: AppHandle) -> Result<(),String> {
     if window.label() != "main" { return Err("panel only".into()); }
-    if app.try_state::<Labels>().is_none() {return Err("tray".into());}
+    if !tray_ready(&app) {return Err("tray".into());}
     app.get_webview_window("main").ok_or("window")?.hide().map_err(|e|e.to_string())
 }
 

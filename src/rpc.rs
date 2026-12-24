@@ -164,11 +164,14 @@ impl<W: AsyncWrite + Unpin> Link<W> {
         }
     }
     async fn call(&mut self, cmd: &str, args: Value) -> Result<Value> {
+        self.event_call(cmd,args,"MESSAGE_CREATE").await
+    }
+    async fn event_call(&mut self,cmd:&str,args:Value,event:&str)->Result<Value>{
         self.seq += 1;
         let nonce = self.seq.to_string();
         let mut req = json!({"cmd":cmd,"nonce":nonce,"args":args});
         if cmd.ends_with("SUBSCRIBE") {
-            req["evt"] = json!("MESSAGE_CREATE")
+            req["evt"] = json!(event)
         }
         timeout(
             Duration::from_secs(if cmd == "AUTHORIZE" { 120 } else { 18 }),
@@ -177,7 +180,7 @@ impl<W: AsyncWrite + Unpin> Link<W> {
                 loop {
                     let mut reply = self.next().await?;
                     if reply["nonce"] != nonce {
-                        if reply["evt"] == "MESSAGE_CREATE" && matches!(cmd,"GET_CHANNELS"|"SUBSCRIBE"|"UNSUBSCRIBE") {
+                        if matches!(reply["evt"].as_str(),Some("MESSAGE_CREATE"|"MESSAGE_UPDATE")) && matches!(cmd,"GET_CHANNELS"|"SUBSCRIBE"|"UNSUBSCRIBE") {
                             if self.pending.len() >= 40 { self.pending.pop_front(); }
                             self.pending.push_back(reply);
                         }
@@ -208,6 +211,10 @@ impl<W: AsyncWrite + Unpin> Link<W> {
 fn message(v: &Value, active: &str) -> Option<Value> {
     let d = &v["data"];
     let m = &d["message"];
+    if v["evt"]=="MESSAGE_UPDATE" && !active.is_empty() && d["channel_id"]==active && m["blocked"]!=true {
+        return Some(json!({"kind":"gifUpdate","channel":active,"mid":m["id"].as_str()?,
+            "gif":crate::gifs::candidate(m)?}));
+    }
     if active.is_empty()
         || v["evt"] != "MESSAGE_CREATE"
         || d["channel_id"] != active
@@ -242,11 +249,12 @@ fn message(v: &Value, active: &str) -> Option<Value> {
         if !url.starts_with("https://cdn.discordapp.com/attachments/") || url.len()>2048
           || file.starts_with("SPOILER_") || a["size"].as_u64()? > 4_194_304
           || !matches!(a["content_type"].as_str()?, "image/png"|"image/jpeg"|"image/webp"|"image/gif") {return None;}
-        Some(url)
+        Some((url,a["content_type"]=="image/gif"))
     });
+    let (image,image_gif)=image.map_or((None,false),|(url,gif)|(Some(url),gif));
     Some(json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),
       "id":author["id"],"username":author["username"],"avatar":avatar,"text":body,"bot":author["bot"]==true,
-      "mentions":mentions,"reply":reply,"image":image,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
+      "mid":m["id"],"gif":crate::gifs::candidate(m),"mentions":mentions,"reply":reply,"image":image,"imageGif":image_gif,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
 }
 fn choices(data: &Value, channels: bool) -> Vec<Value> {
     data.as_array()
@@ -295,6 +303,7 @@ pub async fn run(
         json!({"kind":"servers","account":user["user"]["id"],"items":choices(&servers["guilds"],false)}),
     );
     let mut guild = String::new();
+    let mut updates=std::collections::HashSet::new();
     let mut active: Vec<String> = Vec::new();
     loop {
         let packet = tokio::select! {
@@ -305,6 +314,9 @@ pub async fn run(
                 let wanted = channels(&g,&c,extra);
                 for old in active.iter().filter(|id| !wanted.contains(id)) {
                     ipc.call("UNSUBSCRIBE",json!({"channel_id":old})).await?;
+                    if updates.remove(old) {
+                        let _=ipc.event_call("UNSUBSCRIBE",json!({"channel_id":old}),"MESSAGE_UPDATE").await;
+                    }
                 }
                 active.retain(|id| wanted.contains(id));
                 if guild!=g{
@@ -317,6 +329,9 @@ pub async fn run(
                 for id in wanted {
                     if !active.contains(&id) {
                         ipc.call("SUBSCRIBE",json!({"channel_id":id})).await?;
+                        if ipc.event_call("SUBSCRIBE",json!({"channel_id":id}),"MESSAGE_UPDATE").await.is_ok(){
+                            updates.insert(id.clone());
+                        }
                         active.push(id);
                     }
                 }
@@ -349,6 +364,17 @@ fn channels(guild:&str, primary:&str, extra:Vec<String>) -> Vec<String> {
 mod tests {
     use super::*;
     #[test]
+    fn late_gif_only_for_matching_channel() {
+        let mut packet=json!({"evt":"MESSAGE_UPDATE","data":{"channel_id":"42","message":{
+            "id":"7","embeds":[{"type":"gifv","video":{"url":"https://media.tenor.com/cat.mp4"}}]
+        }}});
+        assert_eq!(message(&packet,"42"),Some(json!({"kind":"gifUpdate","mid":"7","channel":"42",
+            "gif":"https://media.tenor.com/cat.mp4"})));
+        assert!(message(&packet,"43").is_none());
+        packet["data"]["message"]["blocked"]=json!(true);
+        assert!(message(&packet,"42").is_none());
+    }
+    #[test]
     fn oauth() {
         let args = authorization("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
         assert_eq!(
@@ -374,6 +400,9 @@ mod tests {
         assert_eq!(shown["mentions"],json!(["4"]));
         assert!(shown["reply"].is_null());
         assert!(shown["image"].is_string());
+        assert_eq!(shown["imageGif"],false);
+        event["data"]["message"]["attachments"][0]["content_type"]=json!("image/gif");
+        assert_eq!(message(&event,"5").unwrap()["imageGif"],true);
         event["data"]["message"]["attachments"][0]["filename"]=json!("SPOILER_photo.png");
         assert!(message(&event,"5").unwrap()["image"].is_null());
     }

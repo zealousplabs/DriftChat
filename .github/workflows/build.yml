@@ -115,3 +115,54 @@ jobs:
         with:
           name: dependency-report
           path: audit.json
+  beta:
+    name: Publish verified 0.9.1 pre-release
+    needs: [desktop, audit]
+    if: >-
+      github.repository == 'zealousplabs/DriftChat' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      startsWith(github.event.head_commit.message, 'Release DriftChat v0.9.1 Beta')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: DriftChat-0.9.1-*-x64-*
+          path: packages
+      - name: Check packages and prepare release notes
+        run: |
+          set -euo pipefail
+          test "$(jq -r .version tauri.conf.json)" = 0.9.1
+          mkdir dist
+          for suffix in Windows-x64-Setup Linux-x64-AppImage; do
+            pkg="packages/DriftChat-0.9.1-$suffix"
+            (cd "$pkg" && sha256sum -c SHA256SUMS.txt)
+          done
+          cp packages/DriftChat-0.9.1-Windows-x64-Setup/DriftChat-0.9.1-Windows-x64-Setup.exe dist/
+          cp packages/DriftChat-0.9.1-Linux-x64-AppImage/DriftChat-0.9.1-Linux-x64.AppImage dist/
+          (cd dist && sha256sum *.exe *.AppImage > SHA256SUMS.txt)
+          awk '/^## 0[.]9[.]1 Beta/{show=1;next} /^## /{show=0} show' CHANGELOG.md > notes.md
+          grep -q 'tester invitation' notes.md
+      - name: Publish only after checking the draft assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v0.9.1
+          gh release create "$tag" dist/* --draft --prerelease --target "$GITHUB_SHA" --title "DriftChat v0.9.1 Beta" --notes-file notes.md
+          gh api "repos/$GH_REPO/releases" | jq -e '.[] | select(.tag_name=="v0.9.1" and .draft and .prerelease)' > draft.json
+          mkdir verify
+          for file in dist/*; do
+            asset=$(jq -er --arg name "${file##*/}" '.assets[] | select(.name==$name) | .id' draft.json)
+            gh api -H "Accept: application/octet-stream" "repos/$GH_REPO/releases/assets/$asset" > "verify/${file##*/}"
+          done
+          diff -qr dist verify
+          (cd verify && sha256sum -c SHA256SUMS.txt)
+          gh release edit "$tag" --draft=false --prerelease --latest=false
+          gh release view "$tag" --json isDraft,isPrerelease,tagName,url,assets | tee release.json
+          jq -e '.isPrerelease and (.isDraft|not) and .tagName=="v0.9.1" and (.assets|length)==3' release.json
