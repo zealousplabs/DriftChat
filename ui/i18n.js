@@ -565,6 +565,7 @@ Object.assign(words,{"Chat tools": ["Chat tools", "أدوات الدردشة", "
 Object.assign(words,{
  'Tray notice':['Still running in the system tray. Use the tray icon to reopen or quit.','لا يزال التطبيق يعمل في شريط النظام. استخدم الأيقونة لفتحه أو إنهائه.','DriftChat sigue en la bandeja del sistema. Usa el icono para abrirlo o salir.','DriftChat reste actif. Utilisez son icône dans la zone de notification pour le rouvrir ou quitter.'],
  'Close to tray':['Minimize to tray on close','التصغير إلى شريط النظام عند الإغلاق','Minimizar a la bandeja al cerrar','Réduire dans la zone de notification à la fermeture'],
+ 'Wide chat':['Widen overlay with text size','توسيع المحادثة عند تكبير الخط','Ampliar la ventana al aumentar el texto','Élargir la fenêtre avec le texte'],
  'Link GIFs':['GIF picker and external GIF links','مكتبة GIF والروابط الخارجية','Selector de GIF y enlaces externos','Sélecteur de GIF et liens externes'],
  'Link warning':['Off by default. GIF hosts can see your IP and the requested URL. Performance mode disables previews.','معطّل افتراضيًا. قد يرى موقع الصور عنوان IP والرابط المطلوب. يعطّل وضع الأداء المعاينات.','Desactivado por defecto. El sitio del GIF recibe tu IP y la URL. El modo rendimiento desactiva las vistas previas.','Désactivé par défaut. Le site du GIF reçoit votre IP et l’URL. Le mode performance désactive les aperçus.']
 });

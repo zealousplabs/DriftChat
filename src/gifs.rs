@@ -17,11 +17,18 @@ fn provider(u:&Url)->bool {
         .iter().any(|d|u.host_str().is_some_and(|h|h==*d||h.ends_with(&format!(".{d}"))))
 }
 
-fn direct(u:&Url)->bool { u.path().to_ascii_lowercase().ends_with(".gif") }
+fn direct(u:&Url)->bool {
+    let path=u.path().to_ascii_lowercase();
+    path.ends_with(".gif") || path.ends_with(".avif")
+}
 
 pub fn candidate(m:&Value)->Option<String> {
     let text=m["content"].as_str().unwrap_or("");
     if text.contains("||") || m["flags"].as_u64().unwrap_or(0)&4!=0 {return None;}
+    // Preserve the original sequence and query string. Image proxies may return a still.
+    if let Some(u)=secure(text.trim()) {
+        if u.path().to_ascii_lowercase().ends_with(".avif"){return Some(u.to_string());}
+    }
     if let Some(embeds)=m["embeds"].as_array() {
         for e in embeds.iter().take(10) {
             let gifv=e["type"]=="gifv";
@@ -95,7 +102,22 @@ fn format(data:&[u8])->Option<&'static str>{
         let h=u16::from_le_bytes([data[8],data[9]]) as u32;
         if w>0 && h>0 && w*h<=4_194_304{return Some("image/gif");}
     }
-    if data.len()>12 && &data[4..8]==b"ftyp"{return Some("video/mp4");}
+    // AVIF sequences and MP4 both use ISO BMFF. Inspect the brand before choosing a player.
+    if data.len()>=16 && &data[4..8]==b"ftyp" {
+        if matches!(&data[8..12],b"avif"|b"avis") {
+            let size=u32::from_be_bytes(data[..4].try_into().ok()?) as usize;
+            if size<16 || size>data.len(){return None;}
+            let mut found=false;
+            for box_data in data[size..].windows(20).filter(|w| &w[..8]==b"\0\0\0\x14ispe") {
+                let width=u32::from_be_bytes(box_data[12..16].try_into().ok()?);
+                let height=u32::from_be_bytes(box_data[16..20].try_into().ok()?);
+                if width==0 || height==0 || width.checked_mul(height)? > 4_194_304{return None;}
+                found=true;
+            }
+            return found.then_some("image/avif");
+        }
+        return Some("video/mp4");
+    }
     None
 }
 
@@ -117,7 +139,7 @@ pub async fn gif_preview(window:tauri::WebviewWindow, source:String)->Option<Str
         let trusted=provider(&u);
         let data=download(u,8_388_608).await?;
         let mime=format(&data)?;
-        if !trusted && mime!="image/gif" {return None;}
+        if !trusted && !matches!(mime,"image/gif"|"image/avif") {return None;}
         Some(format!("data:{mime};base64,{}",STANDARD.encode(data)))
     }).await.ok().flatten()
 }
@@ -138,6 +160,19 @@ mod tests {
         assert!(candidate(&e).unwrap().contains("images-ext-1"));
         assert!(picker_source(r#"<meta property="og:video" content="https://media.tenor.com/a.mp4">"#).is_some());
         assert!(picker_source(r#"<meta property="og:image" content="https://other.test/a.gif">"#).is_none());
+    }
+    #[test]
+    fn animated_avif(){
+        let link="https://gifconvert.vxtwitter.com/tweet_video/HaFDnomXkAAFsGG.avif?name=orig";
+        let packet=json!({"content":link,"embeds":[{"type":"gifv","video":{"proxy_url":"https://images-ext-1.discordapp.net/external/abc"}}]});
+        assert_eq!(candidate(&packet).as_deref(),Some(link));
+        let mut header=b"\0\0\0,ftypavis\0\0\0\0avisavifmsf1iso8mif1miafMA1B".to_vec();
+        assert_eq!(format(&header),None);
+        header.extend_from_slice(b"\0\0\0\x14ispe\0\0\0\0\0\0\x01\xe0\0\0\x01\x0e");
+        assert_eq!(format(&header),Some("image/avif"));
+        header[56]=255;
+        assert_eq!(format(&header),None);
+        assert_eq!(format(b"\0\0\0\x10ftypisom\0\0\0\0"),Some("video/mp4"));
     }
     #[test]
     fn limits(){

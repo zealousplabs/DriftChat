@@ -40,6 +40,7 @@ For portable archives and test logs, see the [v0.9.0 build](https://github.com/z
 ## Desktop controls
 
 - **Tray** — In development builds, closing the panel with × keeps the overlay running and shows a four-second reminder. Open the tray menu to restore DriftChat or quit. Turn off **Settings → Desktop → Minimize to tray on close** to quit with ×. Closing quits in v0.9.0 and on desktops without a supported tray. Linux needs an AppIndicator host and gdbus.
+- **Width** — In development builds, Settings → Desktop → Widen overlay with text size is off by default. Turn it on to expand the overlay as text grows. Turn it off to keep the current width. Reset position restores 400 × 440 when widening is off.
 - **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.
@@ -79,7 +80,7 @@ Automatic reconnect retries a lost desktop connection up to five times. Discord 
 
 ## GIF previews
 
-In the development build, enable **Settings → Chat tools → Messages → GIF picker and external GIF links**. Send a GIF from Discord’s own picker or paste an HTTPS link ending in .gif. DriftChat displays incoming messages and cannot send GIFs. For uploaded images, use **Image and GIF previews** separately.
+In the development build, enable **Settings → Chat tools → Messages → GIF picker and external GIF links**. Send a GIF from Discord’s own picker or paste an HTTPS link ending in .gif or .avif. Animated AVIF playback depends on the system webview. DriftChat displays incoming messages and cannot send GIFs. For uploaded images, use **Image and GIF previews** separately.
 
 One GIF per message can appear, including video loops from supported Discord embeds. Some Tenor, Klipy and GIPHY links work without an embed. Support depends on what the provider returns and the codecs on your device. Redirects, unsupported media and files over 8 MiB fall back to message text. Performance mode disables previews.
 

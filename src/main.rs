@@ -122,6 +122,22 @@ mod desktop {
             if w.state::<StateData>().notice.load(Ordering::Relaxed)==id {let _=w.hide();}
         });
     }
+    #[tauri::command]
+    fn fit_width(window:tauri::WebviewWindow,app:AppHandle,size:u32)->Option<()>{
+        if window.label()!="main" {return None;}
+        let w=app.get_webview_window("overlay")?;
+        let m=w.current_monitor().ok()??;
+        let a=m.work_area();
+        let pos=w.outer_position().ok()?;
+        let old=w.outer_size().ok()?;
+        let target=crate::features::reading_width(size,m.scale_factor(),a.size.width);
+        if old.height==0 || old.width==0 || target<=old.width {return Some(());}
+        let free=a.size.width.saturating_sub(old.width) as f64;
+        let ratio=if free>0. {((pos.x-a.position.x) as f64/free).clamp(0.,1.)}else{0.};
+        let x=a.position.x+((a.size.width-target) as f64*ratio).round() as i32;
+        w.set_size(tauri::PhysicalSize::new(target,old.height)).ok()?;
+        w.set_position(PhysicalPosition::new(x,pos.y)).ok()
+    }
     fn reset(app: &AppHandle) -> tauri::Result<()> {
         let overlay = app.get_webview_window("overlay").unwrap();
         if let Some(m) = app.get_webview_window("main").unwrap().current_monitor()? {
@@ -186,7 +202,7 @@ mod desktop {
             .manage(StateData::default())
             .invoke_handler(tauri::generate_handler![
                 session,
-                close_mode,crate::gifs::gif_preview,
+                close_mode,fit_width,crate::gifs::gif_preview,
                 subscribe,
                 overlay,
                 global_keys,

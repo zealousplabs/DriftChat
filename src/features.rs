@@ -118,3 +118,13 @@ mod tests {
         assert!(desktop_entry("/my apps/100%").unwrap().contains("Exec=\"/my apps/100%%\" --minimized"));
     }
 }
+
+pub fn reading_width(font:u32, scale:f64, screen:u32)->u32 {
+    (((font.clamp(12,42)*28+8).max(480) as f64*scale).round() as u32).min(screen)
+}
+#[test]
+fn width_scales_and_fits(){
+    assert_eq!(reading_width(19,1.,1920),540);
+    assert_eq!(reading_width(32,1.5,1920),1356);
+    assert_eq!(reading_width(42,2.,1280),1280);
+}

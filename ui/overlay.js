@@ -92,12 +92,13 @@ function loadGif(item){
    previews.set(src,pending);
  }
  pending.then(data=>{
+   if(!data&&previews.get(src)===pending)previews.delete(src);
    if(!current()||!data)return;
    const video=data.startsWith('data:video/mp4;');
    const el=document.createElement(video?'video':'img');
    if(video){el.muted=true;el.loop=true;el.playsInline=true;el.autoplay=true}
    el.className='attachment gifPreview';el.style.maxHeight=s.thumb+'px';
-   const fallback=()=>{el.remove();if(current())node.querySelector('.body').hidden=false};
+   const fallback=()=>{el.remove();if(previews.get(src)===pending)previews.delete(src);if(current())node.querySelector('.body').hidden=false};
    el.onerror=fallback;
    el[video?'onplaying':'onload']=()=>{
      if(!current()){el.remove();return}
