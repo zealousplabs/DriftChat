@@ -74,6 +74,7 @@ function applyTheme(text){
  }
  if(!Object.keys(safe).length)throw Error();
  Object.assign(s,safe);
+ if(safe.size!==undefined)widen();
  for(const [k,v] of Object.entries(safe))if(typeof v==='boolean')$(k).checked=v;
  $('font').selectedIndex=s.font;$('color').selectedIndex=s.color;render();
 }

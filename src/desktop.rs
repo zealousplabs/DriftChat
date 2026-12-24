@@ -50,7 +50,7 @@ pub fn tray_labels(window: tauri::WebviewWindow, app: AppHandle, labels: [String
     if window.label() != "main" { return false; }
     let Some(items) = app.try_state::<Labels>() else {return false;};
     for (item,text) in items.0.iter().zip(labels) { let _ = item.set_text(text); }
-    true
+    tray_ready(&app)
 }
 
 #[tauri::command]

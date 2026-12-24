@@ -61,7 +61,7 @@ fn public(ip:IpAddr)->bool {
 #[cfg(feature="desktop")]
 async fn download(u:Url,limit:usize)->Option<Vec<u8>> {
     let host=u.domain()?;
-    let addr=tokio::net::lookup_host((host,443)).await.ok()?.find(|a|public(a.ip()))?;
+    let addr=tokio::net::lookup_host((host,443)).await.ok()?.filter(|a|public(a.ip())).min_by_key(|a|a.is_ipv6())?;
     let client=reqwest::Client::builder().no_proxy().https_only(true)
         .redirect(reqwest::redirect::Policy::none()).resolve(host,addr).build().ok()?;
     let mut response=client.get(u).send().await.ok()?;

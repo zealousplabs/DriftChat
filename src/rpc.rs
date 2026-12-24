@@ -363,6 +363,17 @@ fn channels(guild:&str, primary:&str, extra:Vec<String>) -> Vec<String> {
 mod tests {
     use super::*;
     #[test]
+    fn late_gif_only_for_matching_channel() {
+        let mut packet=json!({"evt":"MESSAGE_UPDATE","data":{"channel_id":"42","message":{
+            "id":"7","embeds":[{"type":"gifv","video":{"url":"https://media.tenor.com/cat.mp4"}}]
+        }}});
+        assert_eq!(message(&packet,"42"),Some(json!({"kind":"gifUpdate","mid":"7","channel":"42",
+            "gif":"https://media.tenor.com/cat.mp4"})));
+        assert!(message(&packet,"43").is_none());
+        packet["data"]["message"]["blocked"]=json!(true);
+        assert!(message(&packet,"42").is_none());
+    }
+    #[test]
     fn oauth() {
         let args = authorization("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk");
         assert_eq!(

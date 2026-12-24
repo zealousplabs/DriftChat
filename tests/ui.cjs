@@ -12,7 +12,7 @@ class Element {
 function load(){
  const nodes={};
  const document={documentElement:new Element(),getElementById:id=>nodes[id]??=new Element(),
- createElement:()=>new Element(),querySelectorAll:()=>[]};
+ createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['wide','linkGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
  const ctx=vm.createContext({document,clearTimeout,setInterval:()=>{},Option:Element,Image:class extends Element{
  constructor(){super();images.push(this);this.complete=true;this.naturalWidth=256}
  },localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -29,6 +29,22 @@ function load(){
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
  let run=load();await tick();
+ assert.equal(run('s.closeTray && s.wide && !s.linkGIFs'),true);
+ assert.ok(calls.some(([k,v])=>k==='close_mode'&&v.enabled));
+ assert.ok(calls.some(([k,v])=>k==='fit_width'&&v.size===19));
+ run("$('closeTray').checked=false;$('closeTray').onchange()");
+ assert.ok(calls.some(([k,v])=>k==='close_mode'&&!v.enabled));
+ run("$('wide').checked=false;$('wide').onchange()");
+ const fits=()=>calls.filter(([k])=>k==='fit_width').length;
+ const before=fits();
+ run("$('size').value=32;$('size').oninput()");
+ assert.equal(fits(),before);
+ run("$('wide').checked=true;$('wide').onchange()");
+ assert.equal(fits(),before+1);
+ run=load();await tick();
+ assert.equal(run('s.closeTray'),false);
+ run("$('size').value=19;$('size').oninput()");
+ console.log('Passed tray preferences, GIF opt-in and width controls.');
  run("keyButtons[0].click();document.onkeydown({code:'KeyL',ctrlKey:true,altKey:true,preventDefault(){}})");
  assert.equal(run('notice'),'Already assigned');
  run("document.onkeydown({code:'KeyK',ctrlKey:true,shiftKey:true,preventDefault(){}})");
@@ -112,3 +128,45 @@ const tick=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(run("row({text:'Hi',name:'A',reply:{name:'foo',text:'secret'}},s).children.some(e=>e.className==='quote')"),false);
  console.log('Passed pin limit, privacy hide, user and keyword filters, theme isolation, emoji and media, performance and highlights.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+async function testOverlay(){
+ const nodes={},requests=[];
+ class Node extends Element{
+  constructor(tag){super();this.tag=tag;this.isConnected=true}
+  querySelector(sel){return this.children.find(x=>x.className?.split(' ').includes(sel.slice(1)))}
+  append(...children){super.append(...children);for(const c of children)if(c instanceof Node)c.parent=this}
+  remove(){this.isConnected=false;this.parent.children=this.parent.children.filter(c=>c!==this)}
+  set src(value){this.onload?.()}
+ }
+ let send,lang=0;
+ const ctx=vm.createContext({clearTimeout,performance,localStorage:{getItem:()=>JSON.stringify({lang})},
+  document:{documentElement:new Node(),body:new Node(),createElement:t=>new Node(t),getElementById:id=>nodes[id]??=new Node()},
+  window:{addEventListener(){},__TAURI__:{window:{getCurrentWindow:()=>({})},
+   event:{listen:async(k,f)=>{send=payload=>f({payload})},emitTo(){}},
+   core:{invoke:async(k,{source})=>{requests.push(source);return source.includes('fail')?null:'data:image/gif;base64,AA=='}}}}});
+ for(const f of ['i18n','chat','overlay','notice'])vm.runInContext(fs.readFileSync('ui/'+f+'.js','utf8'),ctx);
+ const notices=new Set();
+ for(lang=0;lang<4;lang++){
+  vm.runInContext('translateNotice()',ctx);
+  assert.equal(ctx.document.documentElement.dir,lang===1?'rtl':'ltr');
+  notices.add(nodes.noticeText.textContent);
+ }
+ assert.equal(notices.size,4);
+ const settings={lang:0,alpha:100,size:19,linkGIFs:false},m={mid:'1',channel:'2',text:'https://tenor.com/view/cat',name:'A'};
+ const gifUpdate={...m,gif:'https://example.com/cat.gif'};
+ send({settings,batch:[m]});send({gifUpdate});
+ settings.linkGIFs=true;
+ send({settings,gifUpdate:{...gifUpdate,channel:'3'}});
+ assert.equal(requests.length,0);
+ send({gifUpdate});await tick();
+ const row=nodes.feed.children[0];
+ assert.equal(row.querySelector('.body').hidden,true);
+ assert.equal(row.querySelector('.gifPreview').tag,'img');
+ send({gifUpdate:{...gifUpdate,gif:'https://example.com/fail.gif'}});await tick();
+ assert.equal(row.querySelector('.body').hidden,false);
+ assert.equal(row.querySelector('.gifPreview'),undefined);
+ send({settings:{...settings,eco:true},batch:[gifUpdate]});
+ assert.equal(requests.length,2);
+ console.log('Passed localized tray notices, delayed GIF matching, fallback and performance mode.');
+}
+testOverlay().catch(e=>{console.error(e);process.exitCode=1});

@@ -117,7 +117,10 @@ function renderExtras(){
  if(menuLang!==s.lang){
   menuLang=s.lang;
   invoke('tray_labels',{labels:['Open DriftChat','Toggle overlay','Toggle click through','Quit'].map(t)})
-   .then(ok=>{$('tray').hidden=!ok}).catch(()=>{$('tray').hidden=true});
+   .catch(()=>false).then(ok=>{
+    $('tray').hidden=$('closeTray').disabled=!ok;
+    $('trayError').hidden=!!ok;
+   });
  }
 }
 function initExtras(){
