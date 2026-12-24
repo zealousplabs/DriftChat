@@ -131,7 +131,7 @@ mod desktop {
         let pos=w.outer_position().ok()?;
         let old=w.outer_size().ok()?;
         let target=crate::features::reading_width(size,m.scale_factor(),a.size.width);
-        if target<=old.width {return Some(());}
+        if old.height==0 || old.width==0 || target<=old.width {return Some(());}
         let free=a.size.width.saturating_sub(old.width) as f64;
         let ratio=if free>0. {((pos.x-a.position.x) as f64/free).clamp(0.,1.)}else{0.};
         let x=a.position.x+((a.size.width-target) as f64*ratio).round() as i32;

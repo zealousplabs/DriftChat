@@ -76,7 +76,7 @@ function display(show,reset=false){
  if(!show)paused=false;
  if(!show)wipe();
  buttons();control({settings:s});
- invoke('overlay',{visible,locked:s.locked,restore:reset}).then(()=>{if(reset)widen()}).catch(e=>status('Connection error',String(e)));
+ invoke('overlay',{visible,locked:s.locked,restore:reset}).then(()=>{if(show||reset)widen()}).catch(e=>status('Connection error',String(e)));
 }
 function test(){
  if(demo){clearInterval(demo);demo=null;display(false);status('Offline');return}

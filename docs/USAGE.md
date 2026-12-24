@@ -39,7 +39,8 @@ For portable archives and test logs, see the [v0.9.0 build](https://github.com/z
 
 ## Desktop controls
 
-- **Tray** — Select Minimize to tray, then open the tray menu to restore DriftChat, toggle the overlay, toggle click-through or quit. Closing the control panel still quits. Linux requires a desktop with an AppIndicator tray host.
+- **Tray** — In development builds, closing the panel with × keeps the overlay running and shows a four-second reminder. Open the tray menu to restore DriftChat or quit. Turn off **Settings → Desktop → Minimize to tray on close** to quit with ×. Closing quits in v0.9.0 and on desktops without a supported tray. Linux needs an AppIndicator host and gdbus.
+- **Width** — The development build expands the overlay as font size increases, up to the monitor width. A wider manual size stays intact. Turn off **Widen overlay with text size** under Desktop to keep a narrow layout.
 - **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.
@@ -75,3 +76,12 @@ The desktop host, OAuth PKCE, Discord IPC, subscriptions, window controls and sh
 The local app requests rpc and messages.read. These scopes give broad access. DriftChat subscribes to the selected channel and up to three session pins. It sends the OAuth code directly to Discord using S256 PKCE, keeps credentials in memory and passes only display data to the interface. Never paste tokens into the app or repository. Preferences and optional account/server/channel IDs are saved locally. Disable Remember channel to clear these IDs. Disconnect closes IPC. Revoke grants in Discord's Authorized Apps settings. Check your overlay before sharing your screen.
 
 Automatic reconnect retries a lost desktop connection up to five times. Discord may ask for approval again. Explicit disconnect or rejected consent stops retries. For invalid_scope check that the active account accepted the tester invitation. Broad public RPC access requires Discord approval. The consent icon is managed separately in the Discord Developer Portal.
+
+
+## GIF previews
+
+In the development build, enable **Settings → Chat tools → Messages → GIF picker and external GIF links**. Send a GIF from Discord’s own picker or paste an HTTPS link ending in .gif. DriftChat displays incoming messages and cannot send GIFs. For uploaded images, use **Image and GIF previews** separately.
+
+One GIF per message can appear, including video loops from supported Discord embeds. Some Tenor, Klipy and GIPHY links work without an embed. Support depends on what the provider returns and the codecs on your device. Redirects, unsupported media and files over 8 MiB fall back to message text. Performance mode disables previews.
+
+This setting starts off. Enabling it lets linked hosts see your IP address and requested URLs, even for links other people post. Only enable it in channels you trust.

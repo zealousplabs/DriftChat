@@ -38,7 +38,9 @@ Sample messages on Linux. Watch chat arrive, explore settings and clear the over
 
 1. Windows requires WebView2. Run the installer. On Linux, save the AppImage in a permanent folder, allow execution in Properties → Permissions and open it.
 2. Choose **Try demo** to preview the overlay without Discord. For live chat, sign in to Discord desktop with your invited account, select **Connect to Discord**, then choose a server and a text channel.
-3. Turn off **Click through** to move and resize the overlay. Turn it back on and minimize to the tray. Closing the panel quits DriftChat.
+3. Turn off **Click through** to move and resize the overlay. Turn it back on and minimize to the tray. In v0.9.0, closing the panel quits DriftChat.
+
+**Unreleased changes** · The development build sends the panel to the tray on close and widens the overlay as text gets larger. Both options are in Settings → Desktop. Enable GIF previews for Discord picker messages and external links in Settings → Chat tools → Messages. [See how previews work](docs/USAGE.md#gif-previews).
 
 ## Make it yours
 
@@ -92,7 +94,7 @@ A screen capture can include the overlay. Check your stream preview first. Ctrl 
 
 ## Privacy
 
-DriftChat processes messages locally. It sends no chat or usage analytics to ZealousP Labs. Discord handles authorization and requested media. Optional update checks contact GitHub. Preferences and favorites stay on your device.
+DriftChat processes messages locally. It sends no chat or usage analytics to ZealousP Labs. Discord handles authorization and Discord media. Optional GIF previews in development builds may contact external sites. Optional update checks contact GitHub. Preferences and favorites stay on your device.
 
 [Privacy policy](https://zealousp.com/driftchat-privacy.html) · [Terms](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue privately](SECURITY.md)
 

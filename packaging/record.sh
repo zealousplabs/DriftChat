@@ -31,7 +31,7 @@ done
 sleep 3
 xwininfo -root -tree
 import -window root capture/start.png
-win=$(xwininfo -root -tree | grep -i driftchat | awk '/860x680|920x792|[Dd]rift[Cc]hat.*[5-9][0-9][0-9]x[4-9][0-9][0-9]/ && /0x/ && !/Root window/ && !found {print $1;found=1}')
+win=$(xdotool search --onlyvisible --name '^DriftChat$' | head -n 1)
 test -n "$win"
 xdotool windowsize "$win" 920 792 windowmove "$win" 38 54 windowfocus "$win"
 sleep 2
