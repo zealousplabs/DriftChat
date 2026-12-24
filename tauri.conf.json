@@ -28,14 +28,20 @@
         "shadow": false,
         "transparent": true,
         "skipTaskbar": true,
-        "width": 400,
+        "width": 540,
         "height": 440,
         "minWidth": 240,
         "minHeight": 140
+      },
+      {
+        "label": "notice", "title": "DriftChat", "url": "notice.html",
+        "width": 360, "height": 100, "visible": false, "focus": false,
+        "focusable": false, "resizable": false, "alwaysOnTop": true,
+        "decorations": false, "skipTaskbar": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
+      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' data: https://cdn.discordapp.com; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src data:; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'",
       "capabilities": [
         {
           "identifier": "panel",

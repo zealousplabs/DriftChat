@@ -109,3 +109,8 @@ textarea{resize:vertical;font:12px monospace;user-select:text}
 
 #hex{width:92px;margin-inline-start:auto}
 #tabs{position:sticky;top:0;background:var(--bg);z-index:5;padding-block:6px}
+.trayNotice{display:flex;gap:12px;align-items:center;padding:12px 16px;height:100vh;border-inline-start:4px solid #ff782e;font-size:13px;line-height:1.35;background:#19191d}
+.trayNotice strong{color:#ff914f;font-size:16px}
+.trayNotice img{border-radius:10px}
+.msg{min-width:0;max-width:100%;word-break:normal}
+.body{white-space:pre-wrap;overflow-wrap:anywhere}

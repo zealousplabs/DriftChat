@@ -164,11 +164,14 @@ impl<W: AsyncWrite + Unpin> Link<W> {
         }
     }
     async fn call(&mut self, cmd: &str, args: Value) -> Result<Value> {
+        self.event_call(cmd,args,"MESSAGE_CREATE").await
+    }
+    async fn event_call(&mut self,cmd:&str,args:Value,event:&str)->Result<Value>{
         self.seq += 1;
         let nonce = self.seq.to_string();
         let mut req = json!({"cmd":cmd,"nonce":nonce,"args":args});
         if cmd.ends_with("SUBSCRIBE") {
-            req["evt"] = json!("MESSAGE_CREATE")
+            req["evt"] = json!(event)
         }
         timeout(
             Duration::from_secs(if cmd == "AUTHORIZE" { 120 } else { 18 }),
@@ -177,7 +180,7 @@ impl<W: AsyncWrite + Unpin> Link<W> {
                 loop {
                     let mut reply = self.next().await?;
                     if reply["nonce"] != nonce {
-                        if reply["evt"] == "MESSAGE_CREATE" && matches!(cmd,"GET_CHANNELS"|"SUBSCRIBE"|"UNSUBSCRIBE") {
+                        if matches!(reply["evt"].as_str(),Some("MESSAGE_CREATE"|"MESSAGE_UPDATE")) && matches!(cmd,"GET_CHANNELS"|"SUBSCRIBE"|"UNSUBSCRIBE") {
                             if self.pending.len() >= 40 { self.pending.pop_front(); }
                             self.pending.push_back(reply);
                         }
@@ -208,6 +211,10 @@ impl<W: AsyncWrite + Unpin> Link<W> {
 fn message(v: &Value, active: &str) -> Option<Value> {
     let d = &v["data"];
     let m = &d["message"];
+    if v["evt"]=="MESSAGE_UPDATE" && !active.is_empty() && d["channel_id"]==active && m["blocked"]!=true {
+        return Some(json!({"kind":"gifUpdate","channel":active,"mid":m["id"].as_str()?,
+            "gif":crate::gifs::candidate(m)?}));
+    }
     if active.is_empty()
         || v["evt"] != "MESSAGE_CREATE"
         || d["channel_id"] != active
@@ -246,7 +253,7 @@ fn message(v: &Value, active: &str) -> Option<Value> {
     });
     Some(json!({"kind":"message","channel":active,"name":name.chars().take(50).collect::<String>(),
       "id":author["id"],"username":author["username"],"avatar":avatar,"text":body,"bot":author["bot"]==true,
-      "mentions":mentions,"reply":reply,"image":image,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
+      "mid":m["id"],"gif":crate::gifs::candidate(m),"mentions":mentions,"reply":reply,"image":image,"role":m["author_color"].as_str().or(m["color_string"].as_str())}))
 }
 fn choices(data: &Value, channels: bool) -> Vec<Value> {
     data.as_array()
@@ -295,6 +302,7 @@ pub async fn run(
         json!({"kind":"servers","account":user["user"]["id"],"items":choices(&servers["guilds"],false)}),
     );
     let mut guild = String::new();
+    let mut updates=std::collections::HashSet::new();
     let mut active: Vec<String> = Vec::new();
     loop {
         let packet = tokio::select! {
@@ -305,6 +313,9 @@ pub async fn run(
                 let wanted = channels(&g,&c,extra);
                 for old in active.iter().filter(|id| !wanted.contains(id)) {
                     ipc.call("UNSUBSCRIBE",json!({"channel_id":old})).await?;
+                    if updates.remove(old) {
+                        let _=ipc.event_call("UNSUBSCRIBE",json!({"channel_id":old}),"MESSAGE_UPDATE").await;
+                    }
                 }
                 active.retain(|id| wanted.contains(id));
                 if guild!=g{
@@ -317,6 +328,9 @@ pub async fn run(
                 for id in wanted {
                     if !active.contains(&id) {
                         ipc.call("SUBSCRIBE",json!({"channel_id":id})).await?;
+                        if ipc.event_call("SUBSCRIBE",json!({"channel_id":id}),"MESSAGE_UPDATE").await.is_ok(){
+                            updates.insert(id.clone());
+                        }
                         active.push(id);
                     }
                 }
