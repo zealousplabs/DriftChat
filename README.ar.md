@@ -6,7 +6,7 @@
 <p align="center" dir="rtl">اعرض ما يصل إلى أربع قنوات في نافذة شفافة تسمح بمرور النقرات إلى اللعبة أو الفيديو.</p>
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0"><strong>v0.9.0 · Beta</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.1"><strong>v0.9.1 · Beta</strong></a> &nbsp; · &nbsp;
   <a href="#demo">عرض توضيحي</a> &nbsp; · &nbsp;
   <a href="#start">البدء</a> &nbsp; · &nbsp;
   <a href="#faq">المساعدة</a> &nbsp; · &nbsp;
@@ -21,9 +21,9 @@
 </div>
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="تنزيل · Windows x64 (.exe)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="تنزيل · Windows x64 (.exe)"></a>
   &nbsp;
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="تنزيل · Linux x64 (.AppImage)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="تنزيل · Linux x64 (.AppImage)"></a>
 </p>
 
 <p align="center" dir="rtl">كلا الملفين غير موقّع رقميًا. <a href="docs/USAGE.md#installation-and-display-troubleshooting">التحقق من الملف</a> · <a href="CHANGELOG.md">ملاحظات الإصدار</a></p>
@@ -44,7 +44,9 @@
 
 1. على ويندوز، شغّل ملف التثبيت. يتطلب التطبيق WebView2. على لينكس، احفظ ملف AppImage في مجلد دائم، ثم اسمح بتشغيله من قسم الأذونات في خصائص الملف وافتحه.
 2. اختر **تجربة العرض** دون الحاجة إلى ديسكورد. لمتابعة المحادثات الفعلية، سجّل الدخول إلى تطبيق ديسكورد للكمبيوتر بالحساب المدعو، ثم اختر **الاتصال بديسكورد** وحدّد الخادم والقناة النصية.
-3. عطّل **تمرير النقرات** لتحريك النافذة وتغيير حجمها. أعد تفعيله ثم صغّر لوحة التحكم إلى منطقة الإشعارات. إغلاق اللوحة ينهي تشغيل التطبيق.
+3. عطّل **تمرير النقرات** لتحريك النافذة وتغيير حجمها. أعد تفعيله ثم صغّر لوحة التحكم إلى منطقة الإشعارات. عند إغلاق اللوحة، يستمر التطبيق في منطقة الإشعارات إذا كانت متاحة. اختر «إنهاء» من هناك لإيقافه.
+
+**جديد في 0.9.1** · صور GIF من ديسكورد مفعّلة تلقائيًا. روابط GIF وAVIF الخارجية معطّلة افتراضيًا. يمكنك تفعيلها من الإعدادات ← أدوات الدردشة ← الرسائل. عند تفعيلها قد ترى المواقع الخارجية عنوان IP والرابط المطلوب. من إعدادات سطح المكتب يمكنك إيقاف التصغير عند الإغلاق أو تفعيل توسيع النافذة مع حجم الخط.
 
 ## خصّص تجربتك
 
@@ -100,7 +102,7 @@
 
 تُعالج الرسائل محليًا على جهازك. لا يرسل التطبيق المحادثات أو إحصاءات الاستخدام إلى ZealousP Labs. يتولى ديسكورد التفويض وتحميل الوسائط المطلوبة. يتصل التطبيق بموقع GitHub عند البحث الاختياري عن تحديثات. تبقى الإعدادات والمفضلة على جهازك.
 
-[سياسة الخصوصية](https://zealousp.com/driftchat-privacy.html) · [شروط الخدمة](https://zealousp.com/driftchat-terms.html) · [مراجعة الأمان](docs/REVIEW.md) · [الإبلاغ عن مشكلة أمنية بسرية](SECURITY.md)
+[سياسة الخصوصية](PRIVACY.md) · [شروط الخدمة](https://zealousp.com/driftchat-terms.html) · [مراجعة الأمان](docs/REVIEW.md) · [الإبلاغ عن مشكلة أمنية بسرية](SECURITY.md)
 
 </div>
 

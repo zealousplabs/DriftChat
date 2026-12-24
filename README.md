@@ -6,7 +6,7 @@
 <p align="center">Follow up to four channels in a transparent overlay. Clicks pass through to your game or video.</p>
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0"><strong>v0.9.0 · Beta</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.1"><strong>v0.9.1 · Beta</strong></a> &nbsp; · &nbsp;
   <a href="#demo">Demo</a> &nbsp; · &nbsp;
   <a href="#start">Get started</a> &nbsp; · &nbsp;
   <a href="#faq">Help</a> &nbsp; · &nbsp;
@@ -17,9 +17,9 @@
 > **Beta access** — Anyone can try the offline demo. Live chat requires Discord desktop and an accepted tester invitation. [Request an invite](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta)
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Download · Windows x64 (.exe)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Download · Windows x64 (.exe)"></a>
   &nbsp;
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Download · Linux x64 (.AppImage)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Download · Linux x64 (.AppImage)"></a>
 </p>
 
 <p align="center">Both downloads are unsigned. <a href="docs/USAGE.md#installation-and-display-troubleshooting">Verify your download</a> · <a href="CHANGELOG.md">Release notes</a></p>
@@ -38,9 +38,13 @@ Sample messages on Linux. Watch chat arrive, explore settings and clear the over
 
 1. Windows requires WebView2. Run the installer. On Linux, save the AppImage in a permanent folder, allow execution in Properties → Permissions and open it.
 2. Choose **Try demo** to preview the overlay without Discord. For live chat, sign in to Discord desktop with your invited account, select **Connect to Discord**, then choose a server and a text channel.
-3. Turn off **Click through** to move and resize the overlay. Turn it back on and minimize to the tray. In v0.9.0, closing the panel quits DriftChat.
+3. Turn off **Click through** to move or resize the overlay. Turn it back on to interact with the app underneath.
 
-**Unreleased changes** · The development build sends the panel to the tray on close. Settings → Desktop also lets you disable this or opt in to automatic widening when you increase the text size. Discord GIFs are on by default. External GIF and AVIF links are opt-in under Settings → Chat tools → Messages. [See how previews work](docs/USAGE.md#gif-previews).
+## New in 0.9.1
+
+- **GIF previews** · Discord GIFs are on by default. Enable external GIF and animated AVIF links separately in **Settings → Chat tools → Messages**. [Preview limits and privacy](docs/USAGE.md#gif-previews)
+- **Close to tray** · Click × to keep the overlay running. A short notice shows how to reopen DriftChat. Choose **Quit** from the tray menu to exit. Without a supported tray, × exits.
+- **Optional widening** · The overlay keeps its width as you change text size. Turn on automatic widening under **Settings → Desktop**, where you can also disable closing to the tray.
 
 ## Make it yours
 
@@ -94,9 +98,9 @@ A screen capture can include the overlay. Check your stream preview first. Ctrl 
 
 ## Privacy
 
-DriftChat processes messages locally. It sends no chat or usage analytics to ZealousP Labs. Discord handles authorization and Discord media. Optional GIF previews in development builds may contact external sites. Optional update checks contact GitHub. Preferences and favorites stay on your device.
+DriftChat processes messages locally. It sends no chat or usage analytics to ZealousP Labs. Discord handles authorization and Discord media. If you enable external previews, linked hosts can see your IP address and the requested URL. Optional update checks contact GitHub. Preferences and favorites stay on your device.
 
-[Privacy policy](https://zealousp.com/driftchat-privacy.html) · [Terms](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue privately](SECURITY.md)
+[Privacy policy for this version](PRIVACY.md) · [Terms](https://zealousp.com/driftchat-terms.html) · [Security review](docs/REVIEW.md) · [Report a security issue privately](SECURITY.md)
 
 ---
 

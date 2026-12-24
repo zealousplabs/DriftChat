@@ -10,12 +10,12 @@ Discord may omit reply, color or attachment fields. The app skips missing detail
 
 ## Installation and display troubleshooting
 
-Download the [Windows installer or Linux AppImage](https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0) from the release assets. Both packages are unsigned. Avoid unofficial mirrors. Compare the hash with the [v0.9.0 checksums](SHA256SUMS.txt) before you run the file. If it differs, discard the file.
+Download the [Windows installer or Linux AppImage](https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.1) from the release assets. Both packages are unsigned. Avoid unofficial mirrors. Compare the hash with the [v0.9.1 checksums](https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/SHA256SUMS.txt) before you run the file. If it differs, discard the file.
 
 **Windows x64** requires WebView2. Open PowerShell in your download folder.
 
 ```powershell
-Get-FileHash .\DriftChat-0.9.0-Windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\DriftChat-0.9.1-Windows-x64-Setup.exe -Algorithm SHA256
 ```
 
 Once verified, run the installer for your Windows account.
@@ -23,24 +23,24 @@ Once verified, run the installer for your Windows account.
 **Linux x64** was built on Ubuntu 24.04. Move the file to a stable location before enabling startup at login. In that folder, check the hash first.
 
 ```sh
-sha256sum DriftChat-0.9.0-Linux-x64.AppImage
+sha256sum DriftChat-0.9.1-Linux-x64.AppImage
 ```
 
 Then enable execution and launch it.
 
 ```sh
-chmod +x DriftChat-0.9.0-Linux-x64.AppImage
-./DriftChat-0.9.0-Linux-x64.AppImage
+chmod +x DriftChat-0.9.1-Linux-x64.AppImage
+./DriftChat-0.9.1-Linux-x64.AppImage
 ```
 
-If FUSE is unavailable, run the AppImage with `--appimage-extract-and-run`. If Wayland restricts placement or shortcuts, try `GDK_BACKEND=x11 ./DriftChat-0.9.0-Linux-x64.AppImage` with XWayland or use a composited X11 session. An exclusive fullscreen game can cover the overlay. Try borderless or windowed mode.
+If FUSE is unavailable, run the AppImage with `--appimage-extract-and-run`. If Wayland restricts placement or shortcuts, try `GDK_BACKEND=x11 ./DriftChat-0.9.1-Linux-x64.AppImage` with XWayland or use a composited X11 session. An exclusive fullscreen game can cover the overlay. Try borderless or windowed mode.
 
-For portable archives and test logs, see the [v0.9.0 build](https://github.com/zealousplabs/DriftChat/actions/runs/49852209693). Actions artifacts expire. Prefer the release assets for installation.
+For portable archives, use the artifacts from the [desktop workflow](https://github.com/zealousplabs/DriftChat/actions/workflows/build.yml) for the matching commit. GitHub requires sign-in for artifacts and they expire.
 
 ## Desktop controls
 
-- **Tray** — In development builds, closing the panel with × keeps the overlay running and shows a four-second reminder. Open the tray menu to restore DriftChat or quit. Turn off **Settings → Desktop → Minimize to tray on close** to quit with ×. Closing quits in v0.9.0 and on desktops without a supported tray. Linux needs an AppIndicator host and gdbus.
-- **Width** — In development builds, Settings → Desktop → Widen overlay with text size is off by default. Turn it on to expand the overlay as text grows. Turn it off to keep the current width. Reset position restores 400 × 440 when widening is off.
+- **Tray** — Closing the panel with × keeps the overlay running and shows a four-second reminder. Open the tray menu to restore DriftChat or quit. Turn off **Settings → Desktop → Minimize to tray on close** to quit with ×. Closing quits on desktops without a supported tray. Linux needs an AppIndicator host and gdbus.
+- **Width** — Settings → Desktop → Widen overlay with text size is off by default. Turn it on to expand the overlay as text grows. Turn it off to keep the current width. Reset position restores 400 × 440 when widening is off.
 - **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.

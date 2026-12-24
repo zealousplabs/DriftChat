@@ -6,7 +6,7 @@
 <p align="center">Suivez jusqu’à quatre salons en surimpression transparente. Vos clics atteignent directement le jeu ou la vidéo.</p>
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.0"><strong>v0.9.0 · Beta</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/zealousplabs/DriftChat/releases/tag/v0.9.1"><strong>v0.9.1 · Beta</strong></a> &nbsp; · &nbsp;
   <a href="#demo">Démo</a> &nbsp; · &nbsp;
   <a href="#start">Premiers pas</a> &nbsp; · &nbsp;
   <a href="#faq">Aide</a> &nbsp; · &nbsp;
@@ -17,9 +17,9 @@
 > **Accès à la bêta** — La démo hors ligne est ouverte à tous. Pour lire les messages en direct, il faut l’application de bureau Discord et une invitation de testeur acceptée. [Demander une invitation](mailto:zealousplabs@gmail.com?subject=DriftChat%20beta)
 
 <p align="center">
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Télécharger · Windows x64 (.exe)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Windows-x64-Setup.exe"><img src="docs/media/get-windows.svg" width="225" alt="Télécharger · Windows x64 (.exe)"></a>
   &nbsp;
-  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.0/DriftChat-0.9.0-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Télécharger · Linux x64 (.AppImage)"></a>
+  <a href="https://github.com/zealousplabs/DriftChat/releases/download/v0.9.1/DriftChat-0.9.1-Linux-x64.AppImage"><img src="docs/media/get-linux.svg" width="225" alt="Télécharger · Linux x64 (.AppImage)"></a>
 </p>
 
 <p align="center">Les deux fichiers ne sont pas signés. <a href="docs/USAGE.md#installation-and-display-troubleshooting">Vérifier le téléchargement</a> · <a href="CHANGELOG.md">Notes de version</a></p>
@@ -38,7 +38,9 @@ Messages fictifs sous Linux. Découvrez les messages, les réglages et le raccou
 
 1. Sous Windows, lancez le programme d’installation. WebView2 est nécessaire. Sous Linux, gardez l’AppImage dans un dossier permanent, autorisez son exécution dans Propriétés → Permissions puis ouvrez-la.
 2. Sélectionnez **Essayer** pour voir la démo sans Discord. Pour le direct, ouvrez Discord sur votre ordinateur avec le compte invité, choisissez **Connexion à Discord**, puis un serveur et un salon textuel.
-3. Désactivez **Clics traversants** pour déplacer et redimensionner la fenêtre. Réactivez cette option et réduisez le panneau dans la zone de notification. Fermer le panneau quitte DriftChat.
+3. Désactivez **Clics traversants** pour déplacer et redimensionner la fenêtre. Réactivez cette option et réduisez le panneau dans la zone de notification. Si la zone de notification est disponible, DriftChat y reste actif à la fermeture du panneau. Choisissez Quitter dans le menu de son icône pour arrêter l’application.
+
+**Nouveautés de la version 0.9.1** · Les GIF Discord sont activés par défaut. Les liens GIF et AVIF externes sont facultatifs dans Paramètres → Outils de chat → Messages. Si vous les activez, les sites externes peuvent voir votre IP et l’URL demandée. Dans Bureau, vous pouvez désactiver la réduction à la fermeture ou activer l’élargissement automatique de la fenêtre.
 
 ## Personnalisation
 
@@ -94,7 +96,7 @@ La capture d’écran peut inclure la discussion. Vérifiez l’aperçu du direc
 
 DriftChat traite les messages localement. Aucun message ni statistique d’utilisation ne sont envoyés à ZealousP Labs. Discord gère l’autorisation et les médias demandés. Les recherches facultatives de mises à jour contactent GitHub. Les préférences et favoris restent sur votre appareil.
 
-[Politique de confidentialité](https://zealousp.com/driftchat-privacy.html) · [Conditions](https://zealousp.com/driftchat-terms.html) · [Revue de sécurité](docs/REVIEW.md) · [Signaler un problème de sécurité en privé](SECURITY.md)
+[Politique de confidentialité](PRIVACY.md) · [Conditions](https://zealousp.com/driftchat-terms.html) · [Revue de sécurité](docs/REVIEW.md) · [Signaler un problème de sécurité en privé](SECURITY.md)
 
 ---
 

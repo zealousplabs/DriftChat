@@ -1,6 +1,6 @@
 # DriftChat Privacy Policy
 
-ZealousP Labs · Development version · 25 December 2026
+ZealousP Labs · Version 0.9.1 · 25 December 2026
 Contact: zealousplabs@gmail.com
 
 ## What reaches us

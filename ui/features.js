@@ -98,7 +98,7 @@ async function checkRelease(){
  try{
   latest=await invoke('check_updates',{private:$('privateFeed').checked})||'';
   updateStatus=latest?'Update available':'Up to date';
-  localStorage.setItem('releaseCheck',JSON.stringify({time:Date.now(),latest,version:'0.9.0',private:$('privateFeed').checked}));
+  localStorage.setItem('releaseCheck',JSON.stringify({time:Date.now(),latest,version:'0.9.1',private:$('privateFeed').checked}));
  }catch(e){updateStatus=String(e)==='private'?'Private help':'Update failed'}
  finally{checking=false;updateUI()}
 }
@@ -106,7 +106,7 @@ function dailyCheck(){
  if(!$('daily').checked)return;
  let last;
  try{last=JSON.parse(localStorage.getItem('releaseCheck'))}catch{}
- if(last?.version==='0.9.0'&&last.private===$('privateFeed').checked&&Date.now()-last.time<86400000){
+ if(last?.version==='0.9.1'&&last.private===$('privateFeed').checked&&Date.now()-last.time<86400000){
   latest=last.latest;updateStatus=latest?'Update available':'Up to date';updateUI();
  }else checkRelease();
 }
