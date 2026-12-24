@@ -28,7 +28,7 @@
         "shadow": false,
         "transparent": true,
         "skipTaskbar": true,
-        "width": 540,
+        "width": 400,
         "height": 440,
         "minWidth": 240,
         "minHeight": 140

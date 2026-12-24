@@ -40,7 +40,6 @@ For portable archives and test logs, see the [v0.9.0 build](https://github.com/z
 ## Desktop controls
 
 - **Tray** — In development builds, closing the panel with × keeps the overlay running and shows a four-second reminder. Open the tray menu to restore DriftChat or quit. Turn off **Settings → Desktop → Minimize to tray on close** to quit with ×. Closing quits in v0.9.0 and on desktops without a supported tray. Linux needs an AppIndicator host and gdbus.
-- **Width** — The development build expands the overlay as font size increases, up to the monitor width. A wider manual size stays intact. Turn off **Widen overlay with text size** under Desktop to keep a narrow layout.
 - **Startup** — In Settings → Desktop, enable starting minimized at sign-in. This uses your Windows user Run entry or Linux XDG autostart. Keep the executable in a stable location. Turn this off before moving or deleting the app. Discord authorization stays manual.
 - **Favorites** — While listening, click the star. Pick a saved channel to switch servers and channels together. The × beside the favorites list removes that favorite. Names and IDs are saved locally per Discord account, separately from Remember channel.
 - **Profiles** — Set the overlay style, drag and resize it, then use Save as. Select a profile to restore its appearance, size and position. Save updates the selected profile. Delete requires a second click. Profiles never change the Discord account, channel, language or shortcuts.

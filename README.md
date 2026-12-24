@@ -40,7 +40,7 @@ Sample messages on Linux. Watch chat arrive, explore settings and clear the over
 2. Choose **Try demo** to preview the overlay without Discord. For live chat, sign in to Discord desktop with your invited account, select **Connect to Discord**, then choose a server and a text channel.
 3. Turn off **Click through** to move and resize the overlay. Turn it back on and minimize to the tray. In v0.9.0, closing the panel quits DriftChat.
 
-**Unreleased changes** · The development build sends the panel to the tray on close and widens the overlay as text gets larger. Both options are in Settings → Desktop. Enable GIF previews for Discord picker messages and external links in Settings → Chat tools → Messages. [See how previews work](docs/USAGE.md#gif-previews).
+**Unreleased changes** · The development build sends the panel to the tray on close. You can disable this in Settings → Desktop. Enable GIF previews for Discord picker messages and external links in Settings → Chat tools → Messages. [See how previews work](docs/USAGE.md#gif-previews).
 
 ## Make it yours
 

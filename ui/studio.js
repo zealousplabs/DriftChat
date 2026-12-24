@@ -1,6 +1,6 @@
 'use strict';
 const studioDefaults={clock:0,emoji:true,highlight:true,replies:true,group:true,collapse:true,noBots:false,
- media:false,linkGIFs:false,wide:true,closeTray:true,role:false,users:'',keywords:'',alpha:100,avatarScale:100,gap:5,thumb:92,speed:170,
+ media:false,linkGIFs:false,closeTray:true,role:false,users:'',keywords:'',alpha:100,avatarScale:100,gap:5,thumb:92,speed:170,
  family:'',custom:'',bubbles:false,eco:false,near:false,detect:false};
 const themeKeys=['alpha','avatarScale','gap','thumb','speed','family','custom','bubbles','clock','role'];
 const limits={alpha:[15,100],avatarScale:[70,160],gap:[0,24],thumb:[48,240],speed:[50,600],size:[12,42],opacity:[0,100],life:[0,90],tint:[0,4],clock:[0,2],color:[0,2],font:[0,5]};
@@ -74,7 +74,6 @@ function applyTheme(text){
  }
  if(!Object.keys(safe).length)throw Error();
  Object.assign(s,safe);
- if(safe.size!==undefined)widen();
  for(const [k,v] of Object.entries(safe))if(typeof v==='boolean')$(k).checked=v;
  $('font').selectedIndex=s.font;$('color').selectedIndex=s.color;render();
 }

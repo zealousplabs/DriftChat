@@ -12,7 +12,7 @@ class Element {
 function load(){
  const nodes={};
  const document={documentElement:new Element(),getElementById:id=>nodes[id]??=new Element(),
- createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['wide','linkGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
+ createElement:()=>new Element(),querySelectorAll:q=>q==='[type=checkbox]'?['linkGIFs','closeTray'].map(id=>Object.assign(document.getElementById(id),{id})):[]};
  const ctx=vm.createContext({document,clearTimeout,setInterval:()=>{},Option:Element,Image:class extends Element{
  constructor(){super();images.push(this);this.complete=true;this.naturalWidth=256}
  },localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
@@ -29,22 +29,18 @@ function load(){
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 (async()=>{
  let run=load();await tick();
- assert.equal(run('s.closeTray && s.wide && !s.linkGIFs'),true);
+ assert.equal(run('s.closeTray && !s.linkGIFs'),true);
  assert.ok(calls.some(([k,v])=>k==='close_mode'&&v.enabled));
- assert.ok(calls.some(([k,v])=>k==='fit_width'&&v.size===19));
  run("$('closeTray').checked=false;$('closeTray').onchange()");
  assert.ok(calls.some(([k,v])=>k==='close_mode'&&!v.enabled));
- run("$('wide').checked=false;$('wide').onchange()");
- const fits=()=>calls.filter(([k])=>k==='fit_width').length;
- const before=fits();
- run("$('size').value=32;$('size').oninput()");
- assert.equal(fits(),before);
- run("$('wide').checked=true;$('wide').onchange()");
- assert.equal(fits(),before+1);
  run=load();await tick();
  assert.equal(run('s.closeTray'),false);
+ const before=calls.length;
+ run("$('size').value=32;$('size').oninput()");
+ assert.equal(run('s.size'),32);
+ assert.ok(!calls.slice(before).some(([k])=>['fit_width','layout','overlay'].includes(k)));
  run("$('size').value=19;$('size').oninput()");
- console.log('Passed tray preferences, GIF opt-in and width controls.');
+ console.log('Passed tray preferences, GIF opt-in and independent text sizing.');
  run("keyButtons[0].click();document.onkeydown({code:'KeyL',ctrlKey:true,altKey:true,preventDefault(){}})");
  assert.equal(run('notice'),'Already assigned');
  run("document.onkeydown({code:'KeyK',ctrlKey:true,shiftKey:true,preventDefault(){}})");
